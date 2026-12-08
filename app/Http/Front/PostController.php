@@ -31,10 +31,10 @@ final class PostController
             . " WHERE p.`status` = 'published'";
         $params = [];
         if ($q !== '') {
-            // 关键词模糊匹配标题与别名，! 用来转义关键词中的 LIKE 通配符
+            // 关键词模糊匹配标题、别名、正文，! 用来转义关键词中的 LIKE 通配符
             $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q) . '%';
-            $sql .= ' AND (p.`title` LIKE ? ESCAPE \'!\' OR p.`slug` LIKE ? ESCAPE \'!\')';
-            array_push($params, $like, $like);
+            $sql .= ' AND (p.`title` LIKE ? ESCAPE \'!\' OR p.`slug` LIKE ? ESCAPE \'!\' OR p.`content` LIKE ? ESCAPE \'!\')';
+            array_push($params, $like, $like, $like);
         }
 
         // 符合条件的文章总数，用于计算总页数

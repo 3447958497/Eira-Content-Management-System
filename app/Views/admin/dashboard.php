@@ -140,4 +140,24 @@ $pageActions = '<a href="/admin/posts/write" class="flex items-center justify-ce
       <?php endforeach; ?>
     </div>
   </div>
+
+  <!-- 热门文章（按浏览量） -->
+  <div class="bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden">
+    <div class="px-5 py-4 border-b border-[#EAEAEA]">
+      <h2 class="text-xs font-semibold text-zinc-900">热门文章</h2>
+    </div>
+    <?php if ($hotPosts === []): ?>
+      <div class="px-5 py-10 text-center text-xs text-zinc-400">还没有文章浏览数据。</div>
+    <?php else: ?>
+      <div class="divide-y divide-[#F1F5F9]">
+        <?php foreach ($hotPosts as $index => $post): ?>
+          <a href="/admin/posts/<?= (int) $post['id'] ?>/edit" class="px-5 py-3 flex items-center gap-3 hover:bg-[#FAFAFA]/70 transition">
+            <span class="w-5 h-5 rounded-lg bg-zinc-100 text-zinc-600 text-[10px] font-semibold flex items-center justify-center shrink-0"><?= $index + 1 ?></span>
+            <span class="flex-1 text-xs text-zinc-800 truncate"><?= e($post['title']) ?></span>
+            <span class="text-[11px] font-mono text-zinc-400 shrink-0"><?= e($post['views']) ?> 次浏览</span>
+          </a>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+  </div>
 </div>

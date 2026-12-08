@@ -46,6 +46,12 @@ final class DashboardController extends Controller
             'categoryNames' => array_column($categories, 'name', 'id'),
             'comments' => $comments,
             'posts' => Post::where([], '`id` DESC', 5),
+            // 热门文章：按浏览量倒序前 5 篇
+            'hotPosts' => Database::fetchAll(
+                'SELECT `id`, `title`, `slug`, `views` FROM `' . Database::table('posts') . '`'
+                . ' WHERE `status` = ? ORDER BY `views` DESC, `id` DESC LIMIT 5',
+                ['published']
+            ),
         ]);
     }
 

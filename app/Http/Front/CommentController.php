@@ -67,10 +67,45 @@ final class CommentController
             'created_at' => time(),
         ]);
 
+        // 新评论时通知博主（待审评论才通知，避免打扰）
+        if ($status === 'pending') {
+            self::notifyBlogger($targetType, $target, $nickname, $content);
+        }
+
         // 提交成功后回到评论所属的文章或页面，带上成功提示标记
         $url = ($targetType === 'page' ? '/pages/' : '/posts/') . $target['slug'];
         $url .= (str_contains($url, '?') ? '&' : '?') . 'comment=1';
         redirect($url);
+    }
+
+    /** 新评论通知博主（邮件通知，失败静默） */
+    private static function notifyBlogger(string $targetType, array $target, string $nickname, string $content): void
+    {
+        $bloggerEmail = Setting::get('blogger_email', '');
+        if ($bloggerEmail === '') {
+            // 默认用管理员邮箱
+            $admin = Database::fetch('SELECT `email` FROM `' . Database::table('users') . '` WHERE `role` = ? LIMIT 1', ['admin']);
+            if ($admin === null) {
+                return;
+            }
+            $bloggerEmail = (string) $admin['email'];
+        }
+
+        $siteTitle = Setting::get('site_title', 'Eira');
+        $title = $target['title'] ?? '';
+        $typeLabel = $targetType === 'page' ? '页面' : '文章';
+
+        $subject = '[' . $siteTitle . '] 新评论待审核：' . $title;
+        $body = "你好，\n\n"
+            . "有一条新评论等待审核：\n\n"
+            . "{$typeLabel}：{$title}\n"
+            . "访客：{$nickname}\n"
+            . "内容：{$content}\n\n"
+            . "请登录后台审核：\n"
+            . Setting::get('site_url', '') . "/admin/comments\n";
+
+        // 用 PHP 内置 mail()，失败不影响评论提交
+        @mail($bloggerEmail, $subject, $body, "Content-Type: text/plain; charset=UTF-8\r\nFrom: no-reply@" . ($_SERVER['HTTP_HOST'] ?? 'localhost'));
     }
 
     /** 出错时返回的来源页：优先用表单里的 back 字段，只允许站内相对地址 */

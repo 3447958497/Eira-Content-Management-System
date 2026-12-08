@@ -34,7 +34,11 @@ $navItems = [
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><?= e($pageTitle !== '' ? $pageTitle . ' · ' . $siteTitle : $siteTitle . ($siteSubtitle !== '' ? ' · ' . $siteSubtitle : '')) ?></title>
-  <meta name="description" content="<?= e($description) ?>" />
+  <meta name="description" content="<?= e($description !== '' ? $description : $siteSubtitle) ?>" />
+  <meta property="og:title" content="<?= e($pageTitle !== '' ? $pageTitle : $siteTitle) ?>" />
+  <meta property="og:description" content="<?= e($description !== '' ? $description : $siteSubtitle) ?>" />
+  <meta property="og:type" content="website" />
+  <link rel="alternate" type="application/rss+xml" title="<?= e($siteTitle) ?> RSS" href="/feed.xml" />
   <!-- 引入 Tailwind CSS（沿用原型的 CDN 方式） -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />

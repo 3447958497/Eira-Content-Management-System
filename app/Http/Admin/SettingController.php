@@ -120,7 +120,9 @@ final class SettingController extends Controller
 
         // 修改密码（可选）
         if ($newPassword !== '' || $newPasswordConfirm !== '') {
-            if (!password_verify($oldPassword, (string) $user['password'])) {
+            // 从数据库重新读取完整用户记录（含 password 字段）
+            $fullUser = Database::fetch('SELECT * FROM `' . Database::table('users') . '` WHERE `id` = ?', [$user['id']]);
+            if ($fullUser === null || !password_verify($oldPassword, (string) $fullUser['password'])) {
                 $this->redirectBack('当前密码不正确', '/admin/settings', 'error');
             }
             if (strlen($newPassword) < 8) {
