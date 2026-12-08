@@ -53,6 +53,7 @@ Router::post('/admin/pages/{id}/delete', [PageController::class, 'delete']);
 Router::get('/admin/taxonomies', [CategoryController::class, 'index']);
 Router::post('/admin/categories/store', [CategoryController::class, 'store']);
 Router::post('/admin/categories/{id}/delete', [CategoryController::class, 'delete']);
+Router::post('/admin/tags/{id}/delete', [CategoryController::class, 'deleteTag']);
 
 // 评论与头衔
 Router::get('/admin/comments', [CommentController::class, 'index']);

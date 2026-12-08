@@ -73,10 +73,19 @@ $pageSubtitle = '文章分类目录与标签聚合';
       <?php else: ?>
         <div class="flex flex-wrap gap-2">
           <?php foreach ($tags as $tag): ?>
-            <a href="/admin/posts?tag=<?= e(rawurlencode((string) $tag['name'])) ?>" class="h-8 inline-flex items-center gap-1.5 px-3 rounded-xl bg-[#FAFAFA] hover:bg-zinc-100 border border-[#EAEAEA] text-xs text-zinc-700 transition">
-              <span>#<?= e($tag['name']) ?></span>
-              <span class="text-[10px] font-mono text-zinc-400"><?= e($tag['total']) ?></span>
-            </a>
+            <span class="group inline-flex items-center gap-1 h-8 pl-3 pr-1 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-700 transition hover:bg-zinc-100">
+              <a href="/admin/posts?tag=<?= e(rawurlencode((string) $tag['name'])) ?>" class="flex items-center gap-1.5">
+                <span>#<?= e($tag['name']) ?></span>
+                <span class="text-[10px] font-mono text-zinc-400"><?= e($tag['total']) ?></span>
+              </a>
+              <form method="post" action="/admin/tags/<?= (int) $tag['id'] ?>/delete" class="inline" data-name="<?= e($tag['name']) ?>" onsubmit="return confirm('确定删除标签「' + this.getAttribute('data-name') + '」？该标签与所有文章的关联将被移除。')">
+                <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
+                <input type="hidden" name="back" value="/admin/taxonomies" />
+                <button type="submit" title="删除标签" class="flex items-center justify-center w-5 h-5 rounded-md text-zinc-300 hover:text-rose-600 hover:bg-rose-50 transition">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </form>
+            </span>
           <?php endforeach; ?>
         </div>
       <?php endif; ?>

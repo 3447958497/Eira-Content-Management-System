@@ -105,4 +105,33 @@ final class CategoryController extends Controller
 
         $this->redirectBack('分类已删除', '/admin/taxonomies');
     }
+
+    /**
+     * 删除标签：同时移除所有文章与该标签的关联。
+     * @param array<string, string> $params 路由参数
+     */
+    public function deleteTag(array $params): never
+    {
+        $this->guard();
+
+        $id = (int) ($params['id'] ?? 0);
+        if ($id <= 0) {
+            $this->redirectBack('标签不存在或已被删除', '/admin/taxonomies', 'error');
+        }
+
+        // 查标签名（用于提示）
+        $tag = Database::fetch('SELECT `name` FROM `' . Database::table('tags') . '` WHERE `id` = ?', [$id]);
+        if ($tag === null) {
+            $this->redirectBack('标签不存在或已被删除', '/admin/taxonomies', 'error');
+        }
+
+        Database::transaction(function () use ($id): void {
+            // 移除文章-标签关联
+            Database::delete(Database::table('post_tags'), '`tag_id` = :w_id', ['w_id' => $id]);
+            // 删除标签本身
+            Database::delete(Database::table('tags'), '`id` = :w_id', ['w_id' => $id]);
+        });
+
+        $this->redirectBack('已删除标签「' . $tag['name'] . '」', '/admin/taxonomies');
+    }
 }
