@@ -1,14 +1,16 @@
 <?php
 /**
  * 后台外层布局，结构沿用后台原型。
- * $content 页面内容；$pageTitle、$pageSubtitle 标题栏文字；$nav 当前所在的菜单项标识
+ * $content 页面内容；$pageTitle、$pageSubtitle 标题栏文字；$nav 当前所在的菜单项标识；
+ * $pageActions 标题栏右侧的操作按钮（HTML）
  */
 $navGroups = [
     '概览' => [['dashboard', '控制台', '/admin']],
-    '内容创作' => [['posts', '所有文章'], ['write', '撰写文章'], ['pages', '独立页面'], ['taxonomies', '分类与标签']],
-    '社区与资源' => [['comments', '评论管理'], ['media', '附件库']],
-    '外观与系统' => [['themes', '外观'], ['plugins', '插件管理'], ['settings', '系统设置']],
+    '内容创作' => [['posts', '所有文章', '/admin/posts'], ['write', '撰写文章', '/admin/posts/write'], ['pages', '独立页面', '/admin/pages'], ['taxonomies', '分类与标签', '/admin/taxonomies']],
+    '社区与资源' => [['comments', '评论管理', '/admin/comments'], ['media', '附件库', '/admin/media']],
+    '外观与系统' => [['themes', '外观', '/admin/themes'], ['plugins', '插件管理', '/admin/plugins'], ['settings', '系统设置', '/admin/settings']],
 ];
+$pendingComments = Eira\Models\Comment::count(['status' => 'pending']);
 $icons = [
     'dashboard' => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
     'posts' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
@@ -29,7 +31,8 @@ $displayName = $authUser['display_name'] ?? '';
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><?= e($pageTitle) ?> · Eira</title>
+  <title><?= e($pageTitle) ?> · <?= e(Eira\Models\Setting::get('site_title')) ?></title>
+  <meta name="csrf-token" content="<?= e($csrf) ?>" />
   <link rel="stylesheet" href="/assets/admin.css" />
 </head>
 <body class="bg-[#FAFAFA] text-zinc-900 font-sans antialiased selection:bg-zinc-900 selection:text-white overflow-x-hidden">
@@ -69,22 +72,15 @@ $displayName = $authUser['display_name'] ?? '';
               <?php foreach ($items as $item): ?>
                 <?php [$id, $label] = $item; $url = $item[2] ?? null; ?>
                 <?php $active = ($nav ?? '') === $id; ?>
-                <?php if ($url): ?>
-                  <a href="<?= e($url) ?>" class="w-full h-9 flex items-center px-3 rounded-xl text-xs font-medium transition border <?= $active ? 'bg-[#FAFAFA] text-zinc-900 border-[#EAEAEA]' : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 border-transparent' ?>">
-                    <span class="flex items-center gap-2.5">
-                      <span class="<?= $active ? 'text-zinc-900' : 'text-zinc-400' ?>"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><?= $icons[$id] ?></svg></span>
-                      <span><?= e($label) ?></span>
-                    </span>
-                  </a>
-                <?php else: ?>
-                  <span title="后续版本提供" class="w-full h-9 flex items-center justify-between px-3 rounded-xl text-xs font-medium border border-transparent text-zinc-400 cursor-default">
-                    <span class="flex items-center gap-2.5">
-                      <span class="text-zinc-300"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><?= $icons[$id] ?></svg></span>
-                      <span><?= e($label) ?></span>
-                    </span>
-                    <span class="text-[10px] text-zinc-300">待开发</span>
+                <a href="<?= e($url) ?>" class="w-full h-9 flex items-center justify-between px-3 rounded-xl text-xs font-medium transition border <?= $active ? 'bg-[#FAFAFA] text-zinc-900 border-[#EAEAEA]' : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 border-transparent' ?>">
+                  <span class="flex items-center gap-2.5">
+                    <span class="<?= $active ? 'text-zinc-900' : 'text-zinc-400' ?>"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><?= $icons[$id] ?></svg></span>
+                    <span><?= e($label) ?></span>
                   </span>
-                <?php endif; ?>
+                  <?php if ($id === 'comments' && $pendingComments > 0): ?>
+                    <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 leading-none"><?= $pendingComments ?></span>
+                  <?php endif; ?>
+                </a>
               <?php endforeach; ?>
             </div>
           </div>
@@ -113,12 +109,25 @@ $displayName = $authUser['display_name'] ?? '';
           <h1 class="text-lg font-semibold tracking-tight text-zinc-900"><?= e($pageTitle) ?></h1>
           <span class="text-xs text-zinc-400 truncate"><?= e($pageSubtitle ?? '') ?></span>
         </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <?php if (!empty($pageActions)): ?>
+            <div class="hidden sm:flex items-center gap-2.5"><?= $pageActions ?></div>
+          <?php endif; ?>
+          <a href="/" target="_blank" rel="noopener" class="h-9 px-3.5 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-600 transition">查看站点</a>
+        </div>
       </div>
+      <?php if (!empty($pageActions)): ?>
+        <div class="lg:hidden bg-white border-b border-[#EAEAEA] px-4 py-2.5 flex items-center justify-end gap-2">
+          <div class="flex items-center gap-2"><?= $pageActions ?></div>
+        </div>
+      <?php endif; ?>
       <div class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
 <?= $content ?>
       </div>
     </main>
   </div>
+
+  <div id="toast-container" class="fixed bottom-5 right-4 left-4 sm:left-auto sm:right-5 z-[60] flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
 
   <script>
     function toggleMobileSidebar(forceClose = false) {
@@ -133,6 +142,47 @@ $displayName = $authUser['display_name'] ?? '';
         backdrop.classList.remove('hidden');
       }
     }
+
+    function showToast(msg, type) {
+      var container = document.getElementById('toast-container');
+      var el = document.createElement('div');
+      el.className = 'pointer-events-auto bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-zinc-800 flex items-center gap-2 transition-all duration-200 translate-y-2 opacity-0 max-w-full';
+      var dot = type === 'error' ? 'bg-rose-400' : 'bg-emerald-400';
+      el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full ' + dot + ' shrink-0"></span><span class="truncate"></span>';
+      el.querySelector('span:last-child').textContent = msg;
+      container.appendChild(el);
+      requestAnimationFrame(function () { el.classList.remove('translate-y-2', 'opacity-0'); });
+      setTimeout(function () {
+        el.classList.add('opacity-0');
+        setTimeout(function () { el.remove(); }, 220);
+      }, 2400);
+    }
+
+    // 把文本复制到剪贴板
+    function copyText(text, doneMsg) {
+      var fallback = function () {
+        var input = document.createElement('textarea');
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        input.remove();
+        showToast(doneMsg || '已复制到剪贴板');
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { showToast(doneMsg || '已复制到剪贴板'); }, fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    // 服务器传来的一次性提示
+<?php if (!empty($flash['success'])): ?>
+    showToast(<?= json_encode((string) $flash['success'], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+<?php endif; ?>
+<?php if (!empty($flash['error'])): ?>
+    showToast(<?= json_encode((string) $flash['error'], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>, 'error');
+<?php endif; ?>
   </script>
 </body>
 </html>

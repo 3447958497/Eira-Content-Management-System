@@ -5,11 +5,65 @@ declare(strict_types=1);
 use Eira\Core\Router;
 use Eira\Core\View;
 use Eira\Http\Admin\AuthController;
+use Eira\Http\Admin\CategoryController;
+use Eira\Http\Admin\CommentController;
 use Eira\Http\Admin\DashboardController;
+use Eira\Http\Admin\MediaController;
+use Eira\Http\Admin\PageController;
+use Eira\Http\Admin\PluginController;
+use Eira\Http\Admin\PostController;
+use Eira\Http\Admin\SettingController;
+use Eira\Http\Admin\ThemeController;
 
 Router::get('/', fn (): string => View::render('front/home'));
+Router::get('/uploads/{year}/{month}/{file}', [\Eira\Http\Front\MediaController::class, 'show']);
 
 Router::get('/admin/login', [AuthController::class, 'login']);
 Router::post('/admin/login', [AuthController::class, 'authenticate']);
 Router::get('/admin/logout', [AuthController::class, 'logout']);
 Router::get('/admin', [DashboardController::class, 'index']);
+Router::post('/admin/quick-draft', [DashboardController::class, 'quickDraft']);
+
+// 文章
+Router::get('/admin/posts', [PostController::class, 'index']);
+Router::get('/admin/posts/write', [PostController::class, 'create']);
+Router::post('/admin/posts/preview', [PostController::class, 'preview']);
+Router::post('/admin/posts/store', [PostController::class, 'store']);
+Router::post('/admin/posts/bulk-delete', [PostController::class, 'bulkDelete']);
+Router::post('/admin/posts/{id}/pin', [PostController::class, 'togglePin']);
+Router::post('/admin/posts/{id}/delete', [PostController::class, 'delete']);
+Router::get('/admin/posts/{id}/edit', [PostController::class, 'edit']);
+
+// 独立页面
+Router::get('/admin/pages', [PageController::class, 'index']);
+Router::post('/admin/pages/store', [PageController::class, 'store']);
+Router::post('/admin/pages/{id}/delete', [PageController::class, 'delete']);
+
+// 分类与标签
+Router::get('/admin/taxonomies', [CategoryController::class, 'index']);
+Router::post('/admin/categories/store', [CategoryController::class, 'store']);
+Router::post('/admin/categories/{id}/delete', [CategoryController::class, 'delete']);
+
+// 评论与头衔
+Router::get('/admin/comments', [CommentController::class, 'index']);
+Router::post('/admin/comments/{id}/approve', [CommentController::class, 'approve']);
+Router::post('/admin/comments/{id}/spam', [CommentController::class, 'markSpam']);
+Router::post('/admin/comments/{id}/reply', [CommentController::class, 'reply']);
+Router::post('/admin/comments/{id}/delete', [CommentController::class, 'delete']);
+Router::post('/admin/badges/store', [CommentController::class, 'storeBadge']);
+Router::post('/admin/badges/{id}/delete', [CommentController::class, 'deleteBadge']);
+
+// 附件库
+Router::get('/admin/media', [MediaController::class, 'index']);
+Router::post('/admin/media/upload', [MediaController::class, 'upload']);
+Router::post('/admin/media/{id}/delete', [MediaController::class, 'delete']);
+
+// 外观、插件、系统设置
+Router::get('/admin/themes', [ThemeController::class, 'index']);
+Router::post('/admin/themes/{name}/activate', [ThemeController::class, 'activate']);
+Router::post('/admin/themes/{name}/options', [ThemeController::class, 'saveOptions']);
+Router::get('/admin/plugins', [PluginController::class, 'index']);
+Router::post('/admin/plugins/{name}/toggle', [PluginController::class, 'toggle']);
+Router::post('/admin/plugins/{name}/options', [PluginController::class, 'saveOptions']);
+Router::get('/admin/settings', [SettingController::class, 'index']);
+Router::post('/admin/settings', [SettingController::class, 'save']);

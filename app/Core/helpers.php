@@ -26,5 +26,57 @@ function redirect(string $location, int $status = 302): never
 /** 当前系统版本 */
 function eira_version(): string
 {
-    return '1.0.0';
+    return '1.0.1';
+}
+
+/** 把时间戳格式化为日期时间，未设置时显示为 — */
+function eira_date(int|null $timestamp, string $format = 'Y-m-d H:i'): string
+{
+    return $timestamp ? date($format, $timestamp) : '—';
+}
+
+/** 文件大小的友好显示 */
+function eira_size(int|float $bytes): string
+{
+    if ($bytes < 1024) {
+        return $bytes . ' B';
+    }
+    if ($bytes < 1048576) {
+        return round($bytes / 1024, 1) . ' KB';
+    }
+
+    return round($bytes / 1048576, 1) . ' MB';
+}
+
+/** 文章状态标签 */
+function eira_post_status_badge(string $status): string
+{
+    $map = [
+        'published' => '<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-50 text-emerald-700 shrink-0">已发布</span>',
+        'draft' => '<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 text-amber-700 shrink-0">草稿</span>',
+    ];
+
+    return $map[$status] ?? '';
+}
+
+/** 评论状态标签 */
+function eira_comment_status_badge(string $status): string
+{
+    $map = [
+        'approved' => '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700">已批准</span>',
+        'pending' => '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80">待审</span>',
+        'spam' => '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-50 text-rose-600">垃圾评论</span>',
+    ];
+
+    return $map[$status] ?? '';
+}
+
+/** 评论者头衔徽章，没有匹配到头衔时不显示 */
+function eira_badge_pill(?array $badge): string
+{
+    if ($badge === null) {
+        return '';
+    }
+
+    return '<span class="px-1.5 py-0.5 rounded text-[10px] font-medium border ' . e($badge['style']) . '">' . e($badge['name']) . '</span>';
 }

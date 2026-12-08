@@ -1,0 +1,9 @@
+{
+  "name": "站点地图 (Sitemap)",
+  "version": "1.0.0",
+  "author": "Eira",
+  "description": "启用后提供 /sitemap.xml，列出首页、已发布的文章与显示中的独立页面，供搜索引擎收录。",
+  "options": [
+    { "key": "include_pages", "label": "将独立页面纳入站点地图", "type": "checkbox", "default": "1" }
+  ]
+}

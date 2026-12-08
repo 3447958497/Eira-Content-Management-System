@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Eira\Core;
 
+use Eira\Models\Badge;
 use Eira\Models\Setting;
 
 /** 数据库结构迁移：按版本号顺序执行，已执行的不再重复 */
@@ -121,6 +122,19 @@ final class Migrator
                     'name' => 'string',
                     'value' => 'text',
                 ], ['name']);
+            },
+            2 => function (): void {
+                // 出厂自带的评论者头衔。rule_type 的取值：
+                // admin 管理员；email 指定邮箱；website 填写了站点；comments_gte 已批准评论数达到 rule_value；default 兜底
+                $badges = [
+                    ['name' => '博主', 'style' => 'bg-zinc-900 text-white border-zinc-900', 'rule_type' => 'admin', 'rule_value' => null, 'sort_order' => 0],
+                    ['name' => '老朋友', 'style' => 'bg-rose-50 text-rose-600 border-rose-200', 'rule_type' => 'comments_gte', 'rule_value' => '10', 'sort_order' => 1],
+                    ['name' => '博友', 'style' => 'bg-emerald-50 text-emerald-600 border-emerald-200', 'rule_type' => 'website', 'rule_value' => null, 'sort_order' => 2],
+                    ['name' => '新访客', 'style' => 'bg-amber-50 text-amber-700 border-amber-200', 'rule_type' => 'default', 'rule_value' => null, 'sort_order' => 9],
+                ];
+                foreach ($badges as $badge) {
+                    Badge::create($badge);
+                }
             },
         ];
     }

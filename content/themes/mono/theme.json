@@ -1,0 +1,18 @@
+{
+  "name": "Mono 留白",
+  "version": "1.0.0",
+  "author": "Eira",
+  "description": "Eira 的默认主题。大面积留白的单栏阅读版式，纯文字目录，克制的黑色点缀。",
+  "preview_text": "Mono · 留白单栏",
+  "page_templates": {
+    "default.php": "默认单页 (default.php)",
+    "page-links.php": "友情链接 (page-links.php)",
+    "page-archives.php": "时间归档 (page-archives.php)",
+    "page-guestbook.php": "留言板 (page-guestbook.php)"
+  },
+  "options": [
+    { "key": "friend_links", "label": "友情链接", "type": "textarea", "default": "每行一条：名称 | 地址 | 描述" },
+    { "key": "footer_text", "label": "页脚文字", "type": "text", "default": "© 年份 站点名称" },
+    { "key": "show_toc", "label": "文章页显示目录", "type": "checkbox", "default": "1" }
+  ]
+}

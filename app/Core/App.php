@@ -54,6 +54,7 @@ final class App
         date_default_timezone_set((string) Config::get('timezone', 'Asia/Shanghai'));
 
         Migrator::run();
+        Plugin::bootEnabled();
 
         View::share('csrf', Session::token());
         View::share('flash', Session::pullFlash());
