@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>留白 / Mono — 独立博客默认参考主题</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Inter 与 Noto Sans SC 字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 隐藏横向滚动条但保持顺滑触摸滚动 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 细腻阅读选区配色 */
+    ::selection {
+      background-color: #18181B;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="bg-[#FFFFFF] text-zinc-900 font-sans antialiased overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- ======================================================================= -->
+  <!-- 全局极简顶栏 (Header: 单栏居中 max-w-[720px]，移动端单行紧凑适配) -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#EAEAEA]">
+    <div class="max-w-[720px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <!-- 左侧博客标题 -->
+      <button type="button" onclick="navigate('home')" class="flex items-center gap-2 text-left group shrink-0">
+        <span class="text-base sm:text-lg font-semibold tracking-tight text-zinc-900 group-hover:opacity-75 transition">留白</span>
+        <span class="text-xs font-mono text-zinc-400 hidden xs:inline">/ Mono</span>
+      </button>
+
+      <!-- 右侧动态独立页面导航 + 轻量搜索按钮 -->
+      <div class="flex items-center gap-1 sm:gap-2 min-w-0">
+        <nav id="top-nav" class="flex items-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar">
+          <!-- JS 动态渲染后台独立页面导航 -->
+        </nav>
+
+        <div class="h-3.5 w-[1px] bg-[#EAEAEA] mx-1 shrink-0"></div>
+
+        <button type="button" onclick="toggleSearchBar()" id="search-toggle-btn" aria-label="站内搜索" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-900 hover:bg-[#FAFAFA] transition shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 可展开的轻量站内实时搜索条 -->
+    <div id="search-bar-panel" class="hidden border-t border-[#EAEAEA] bg-[#FAFAFA]">
+      <div class="max-w-[720px] mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2">
+        <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="global-search-input" type="text" oninput="handleSearchInput(this.value)" placeholder="输入关键词实时筛选文章标题或摘要..." class="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none" />
+        <button type="button" onclick="clearSearch()" id="search-clear-btn" class="hidden text-xs text-zinc-400 hover:text-zinc-900 px-1.5">清空</button>
+        <button type="button" onclick="toggleSearchBar(false)" class="text-xs text-zinc-400 hover:text-zinc-900 px-1.5">收起</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- 主阅读内容容器 (单栏居中 max-w-[720px]) -->
+  <!-- ======================================================================= -->
+  <main id="app-main" class="flex-1 w-full max-w-[720px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <!-- JS 动态渲染当前视图 -->
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- 底部极简页脚 (Footer) -->
+  <!-- ======================================================================= -->
+  <footer class="border-t border-[#EAEAEA] bg-white mt-12">
+    <div class="max-w-[720px] mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+      <div>© 2026 留白日志 · 专注于文字与秩序的独立空间</div>
+      <div class="font-mono text-[11px] text-zinc-400">Powered by 独立博客系统 · 默认主题 Mono</div>
+    </div>
+  </footer>
+
+  <!-- 全局轻提示 Toast 容器 -->
+  <div id="toast-container" class="fixed bottom-5 right-4 left-4 sm:left-auto sm:right-6 z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 模拟博客系统原生 API 输出数据 (与后台系统完全解耦的标准结构)
+    // =========================================================================
+    const blogData = {
+      // 导航项 (对应后台“独立页面”模块动态配置)
+      navPages: [
+        { id: 'home', label: '首页' },
+        { id: 'archives', label: '归档' },
+        { id: 'links', label: '友链' },
+        { id: 'about', label: '关于' }
+      ],
+
+      // 分类目录
+      categories: ['全部', '随笔', '技术架构', '产品设计'],
+
+      // 文章列表 (包含置顶标记、自定义字段 Custom Fields、结构化排版块与评论)
+      posts: [
+        {
+          id: 1,
+          title: '为什么独立博客应当坚持“系统与主题完全解耦”？',
+          slug: 'decoupled-blog-architecture',
+          category: '技术架构',
+          date: '2026-12-06',
+          readTime: '5 分钟阅读',
+          wordCount: '1,680 字',
+          pinned: true,
+          excerpt: '当内容持久化、分类聚合与评论防垃圾策略沉淀在系统内核，而视觉呈现完全下沉到主题层时，博客才能真正跨越十年周期而无历史包袱。',
+          // 后台自定义字段 (Custom Fields) 示例：主题按需读取渲染
+          customFields: [
+            { label: '当前心境', value: '平静 · 深夜编码中' },
+            { label: '单曲循环', value: '坂本龙一 — Merry Christmas Mr. Lawrence' }
+          ],
+          blocks: [
+            { type: 'p', text: '许多个人博客在运行两三年后便难以维护，根本原因往往在于早期将特定的视觉交互（例如九宫格动态、特定卡片字段）硬编码进了后台数据库与核心控制器之中。' },
+            { type: 'h2', text: '一、系统内核的克制边界' },
+            { type: 'p', text: '一个健康的博客系统核心，应当像水电基础设施一样稳定而隐形。它只需要专注做好四件事：' },
+            { type: 'ul', items: [
+              '结构化内容存储：纯正的文章（Posts）、独立页面（Pages）与分类标签索引。',
+              '通用元数据扩展：通过键值对形式的自定义字段（Custom Fields）为不同主题提供扩展能力。',
+              '安全的社区互动：评论审核、邮件提醒与基于邮箱匹配的用户头衔体系。',
+              '标准模板路由：根据页面类型与模板文件名将上下文变量清晰传递给主题层。'
+            ]},
+            { type: 'quote', text: '后台管秩序与数据，主题管留白与表达。二者各司其职，换主题才不会变成一场数据迁移的灾难。' },
+            { type: 'h2', text: '二、标准主题模板接口范式' },
+            { type: 'p', text: '在当前默认主题 Mono 中，每一篇文章详情页都会自动检查是否存在自定义字段数组，若存在则渲染在正文底部；若未填写则保持界面纯净，绝不出现空白占位符：' },
+            { type: 'code', lang: 'php', code: `<?php if ($fields = $post->getCustomFields()): ?>\n  <aside class="post-meta-fields">\n    <?php foreach ($fields as $key => $val): ?>\n      <span><?= htmlspecialchars($key) ?>：<?= htmlspecialchars($val) ?></span>\n    <?php endforeach; ?>\n  </aside>\n<?php endif; ?>` }
+          ],
+          comments: [
+            {
+              id: 101,
+              nickname: '林深见鹿',
+              email: 'admin@mono.blog',
+              badge: '博主',
+              date: '2026-12-06 21:15',
+              content: '这套默认主题 Mono 的源码结构也非常适合作为参考范本，后续开发第三方主题可以直接复用相同的数据接口。',
+              replyTo: null
+            },
+            {
+              id: 102,
+              nickname: '苏打水',
+              email: 'soda@example.com',
+              badge: '资深读者',
+              date: '2026-12-07 09:42',
+              content: '深有同感！以前用过一些魔改主题，结果一换主题发现原来的自定义内容全乱了。这种纯白单栏排版看着真舒服。',
+              replyTo: null
+            },
+            {
+              id: 103,
+              nickname: '山风与海',
+              email: 'windsea@studio.cn',
+              badge: '友链伙伴',
+              date: '2026-12-07 14:18',
+              content: '特别是无封面大图的默认列表设计，不用每次写完技术笔记还要到处找配图了，写完即发。',
+              replyTo: '苏打水'
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: '纯白界面中的 1px 边框与呼吸感排版手记',
+          slug: 'pure-white-ui-typography',
+          category: '产品设计',
+          date: '2026-11-28',
+          readTime: '4 分钟阅读',
+          wordCount: '1,240 字',
+          pinned: false,
+          excerpt: '在纯白 #FFFFFF 画布上，过度依赖重投影会破坏纸张般的静谧感。探讨如何利用 #EAEAEA 极细边框与字重对比建立清晰的信息层级。',
+          customFields: [
+            { label: '阅读环境', value: '午后窗边 · 手冲耶加雪菲' }
+          ],
+          blocks: [
+            { type: 'p', text: '数字阅读器之所以令人放松，是因为它还原了纸张的纯粹对比度。在网页设计中，如果我们去掉花哨的渐变与悬浮阴影，剩下的便是文字本身的骨架。' },
+            { type: 'h2', text: '用字号与灰度代替色块堆砌' },
+            { type: 'p', text: '标题使用深炭黑（#18181B）搭配紧凑字距，正文采用中性深灰（#3F3F46）与 1.8 倍行高，辅助元信息则退居浅灰（#A1A1AA）。无需任何边框包围，视线也能自然顺着逻辑向下流动。' },
+            { type: 'quote', text: '留白不是未被填充的空洞，而是让重要文字得以呼吸的空间。' }
+          ],
+          comments: [
+            {
+              id: 201,
+              nickname: '陈默',
+              email: 'chenmo@dev.io',
+              badge: '资深读者',
+              date: '2026-11-29 18:30',
+              content: '720px 的单栏宽度在桌面端和 iPad 上阅读体验都非常刚好，一行大约 38-42 个汉字，扫视完全不累。',
+              replyTo: null
+            }
+          ]
+        },
+        {
+          id: 3,
+          title: '冬日散步与年末工具箱断舍离',
+          slug: 'winter-walk-and-minimal-toolkit',
+          category: '随笔',
+          date: '2026-11-15',
+          readTime: '3 分钟阅读',
+          wordCount: '980 字',
+          pinned: false,
+          excerpt: '卸掉了电脑里十几个半年未曾打开的效率软件，重新回到纯文本笔记、终端与静态博客的简单工作流中。',
+          customFields: [],
+          blocks: [
+            { type: 'p', text: '每年十一月底，我都会习惯性地整理一次数字工作台。把那些承诺“帮你自动整理一切”却反而制造更多焦虑的复杂工具逐一归档。' },
+            { type: 'h2', text: '回归纯文本的长期主义' },
+            { type: 'p', text: '无论是十年前写的 Markdown 笔记，还是今天发布在独立博客上的一篇短文，纯文本格式意味着它们永远不会因为某家创业公司停止服务而无法打开。' }
+          ],
+          comments: []
+        },
+        {
+          id: 4,
+          title: '为独立博客设计柔和克制的访客头衔体系',
+          slug: 'subtle-comment-badges-design',
+          category: '产品设计',
+          date: '2026-10-22',
+          readTime: '4 分钟阅读',
+          wordCount: '1,350 字',
+          pinned: false,
+          excerpt: '拒绝喧宾夺主的等级数字与冗长的归属地标签，用低饱和度马卡龙色小胶囊温柔地识别每一位常来串门的老朋友。',
+          customFields: [
+            { label: '灵感来源', value: '传统书信印章' }
+          ],
+          blocks: [
+            { type: 'p', text: '独立博客的评论区更像是客厅里的茶话会，而不是嘈杂的广场。访客留下昵称与邮箱，系统在后台静默匹配白名单，为其佩戴一枚小巧的“友链伙伴”或“资深读者”徽章。' },
+            { type: 'quote', text: '好的社区标识应当润物无声，既给予老友归属感，又不打断新访客的阅读节奏。' }
+          ],
+          comments: []
+        }
+      ],
+
+      // 独立页面演示数据 (友链 Links & 关于 About)
+      friendLinks: [
+        { name: '山风与海', url: 'https://windsea.example.cn', desc: '记录独立开发、设计系统与沿海漫步日常' },
+        { name: '拾光手札', url: 'https://notes.example.org', desc: '关于胶片摄影、书籍摘录与慢生活的个人志' },
+        { name: '字节工坊', url: 'https://bytecraft.example.io', desc: '深入浅出剖析后端架构与编译原理' },
+        { name: '零度空间', url: 'https://zero.example.net', desc: '极简主义践行者，探索数字极简与长期写作' }
+      ],
+
+      aboutContent: {
+        title: '关于本站与「留白 / Mono」',
+        updatedAt: '2026-12-01',
+        paragraphs: [
+          '你好，欢迎来到「留白日志」。这是一个运行在自研轻量级 PHP 博客系统上的个人独立站点，用于安放日常随笔、技术架构思考与界面设计笔记。',
+          '当前你所浏览的是系统内置的官方默认主题——「留白 / Mono」。它在设计之初便确立了“与系统内核彻底解耦”的原则：不依赖特定垂类功能，不强求文章配图，仅通过严谨的字体层级、720px 单栏黄金阅读宽度以及 1px 极细边框构建静谧的阅读场域。',
+          '如果你也喜欢这种克制、纯粹的博客形态，欢迎在任意文章下方留言交流，或在友链页交换彼此的独立站点坐标。'
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. 前端交互状态管理
+    // =========================================================================
+    const state = {
+      route: 'home',           // 'home' | 'post' | 'archives' | 'links' | 'about'
+      activePostId: null,      // 当前阅读的文章 ID
+      selectedCategory: '全部', // 首页分类筛选
+      searchQuery: '',         // 实时搜索关键词
+      searchOpen: false,       // 搜索栏展开状态
+      replyTarget: null        // 当前正在回复的评论对象 { id, nickname }
+    };
+
+    // 头衔马卡龙色映射表
+    const badgeColorMap = {
+      '博主': 'bg-zinc-900 text-white border-zinc-900',
+      '资深读者': 'bg-sky-50 text-sky-700 border-sky-200/80',
+      '友链伙伴': 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      '新访客': 'bg-amber-50 text-amber-700 border-amber-200/80'
+    };
+
+    // =========================================================================
+    // 3. 导航与视图调度
+    // =========================================================================
+    function renderTopNav() {
+      const navEl = document.getElementById('top-nav');
+      navEl.innerHTML = blogData.navPages.map(item => {
+        const isActive = state.route === item.id || (state.route === 'post' && item.id === 'home');
+        return `
+          <button type="button" onclick="navigate('${item.id}')" class="h-8 px-2.5 sm:px-3 rounded-lg text-xs sm:text-[13px] transition whitespace-nowrap ${
+            isActive
+              ? 'text-zinc-900 font-medium bg-[#FAFAFA]'
+              : 'text-zinc-500 hover:text-zinc-900 hover:bg-[#FAFAFA]/60'
+          }">${escapeHtml(item.label)}</button>
+        `;
+      }).join('');
+    }
+
+    function navigate(route, postId = null) {
+      state.route = route;
+      state.activePostId = postId;
+      state.replyTarget = null;
+      renderTopNav();
+      renderView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSearchBar(forceState = null) {
+      state.searchOpen = forceState !== null ? forceState : !state.searchOpen;
+      const panel = document.getElementById('search-bar-panel');
+      const input = document.getElementById('global-search-input');
+      if (state.searchOpen) {
+        panel.classList.remove('hidden');
+        input.focus();
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    function handleSearchInput(val) {
+      state.searchQuery = val;
+      const clearBtn = document.getElementById('search-clear-btn');
+      if (val.trim()) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+
+      // 如果正在其他页面输入搜索，自动切回首页展示实时过滤结果
+      if (state.route !== 'home') {
+        state.route = 'home';
+        renderTopNav();
+      }
+      renderView();
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      const input = document.getElementById('global-search-input');
+      input.value = '';
+      document.getElementById('search-clear-btn').classList.add('hidden');
+      renderView();
+    }
+
+    function selectCategory(cat) {
+      state.selectedCategory = cat;
+      renderView();
+    }
+
+    function renderView() {
+      const mainEl = document.getElementById('app-main');
+      switch (state.route) {
+        case 'home':
+          mainEl.innerHTML = renderHomeView();
+          break;
+        case 'post':
+          mainEl.innerHTML = renderPostDetailView();
+          break;
+        case 'archives':
+          mainEl.innerHTML = renderArchivesView();
+          break;
+        case 'links':
+          mainEl.innerHTML = renderLinksView();
+          break;
+        case 'about':
+          mainEl.innerHTML = renderAboutView();
+          break;
+      }
+    }
+
+    // =========================================================================
+    // 4. 各页面模板渲染函数
+    // =========================================================================
+
+    // 4.1 首页文章流 (Home)
+    function renderHomeView() {
+      // 置顶文章优先排列，其次按日期倒序
+      const sortedPosts = [...blogData.posts].sort((a, b) => {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return b.date.localeCompare(a.date);
+      });
+
+      const filtered = sortedPosts.filter(p => {
+        if (state.selectedCategory !== '全部' && p.category !== state.selectedCategory) return false;
+        if (state.searchQuery.trim()) {
+          const q = state.searchQuery.toLowerCase();
+          const match = p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      return `
+        <div class="space-y-8">
+          <!-- 极简站点引言与分类筛选栏 -->
+          <div class="space-y-5 pb-6 border-b border-[#EAEAEA]">
+            <p class="text-xs sm:text-sm text-zinc-500 leading-relaxed">
+              记录关于系统架构、界面排版与数字极简主义的长期思考。
+            </p>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              ${blogData.categories.map(cat => {
+                const active = state.selectedCategory === cat;
+                return `
+                  <button type="button" onclick="selectCategory('${cat}')" class="h-7 px-3 rounded-full text-xs transition whitespace-nowrap border ${
+                    active
+                      ? 'bg-zinc-900 text-white border-zinc-900 font-medium'
+                      : 'bg-[#FAFAFA] text-zinc-600 border-[#EAEAEA] hover:border-zinc-300 hover:text-zinc-900'
+                  }">${escapeHtml(cat)}</button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- 搜索结果提示条 -->
+          ${state.searchQuery.trim() ? `
+            <div class="px-3.5 py-2.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] flex items-center justify-between text-xs text-zinc-600">
+              <span>关键词 “<strong class="font-medium text-zinc-900">${escapeHtml(state.searchQuery)}</strong>” 共找到 ${filtered.length} 篇文章</span>
+              <button type="button" onclick="clearSearch()" class="text-zinc-400 hover:text-zinc-900 underline">重置</button>
+            </div>
+          ` : ''}
+
+          <!-- 无封面大图依赖的纯粹排版文章卡片列表 -->
+          <div class="divide-y divide-[#EAEAEA]">
+            ${filtered.length === 0 ? `
+              <div class="py-16 text-center space-y-2">
+                <div class="text-sm text-zinc-500">暂无匹配的文章内容</div>
+                <button type="button" onclick="clearSearch(); selectCategory('全部');" class="text-xs text-zinc-400 hover:text-zinc-900 underline">查看全部文章</button>
+              </div>
+            ` : filtered.map(post => `
+              <article class="py-7 first:pt-1 last:pb-2 group">
+                <div class="space-y-2.5">
+                  <!-- 顶部元信息与置顶徽章 -->
+                  <div class="flex items-center flex-wrap gap-2 text-xs text-zinc-400">
+                    ${post.pinned ? `<span class="px-1.5 py-0.5 rounded bg-zinc-900 text-white text-[10px] font-medium tracking-wide">置顶</span>` : ''}
+                    <time class="font-mono text-[11px]">${post.date}</time>
+                    <span>·</span>
+                    <button type="button" onclick="selectCategory('${post.category}')" class="text-zinc-500 hover:text-zinc-900 transition">${escapeHtml(post.category)}</button>
+                    <span>·</span>
+                    <span>${post.readTime}</span>
+                  </div>
+
+                  <!-- 文章标题 -->
+                  <h2 class="text-lg sm:text-xl font-semibold tracking-tight text-zinc-900 leading-snug">
+                    <button type="button" onclick="navigate('post', ${post.id})" class="text-left group-hover:text-zinc-600 transition">
+                      ${escapeHtml(post.title)}
+                    </button>
+                  </h2>
+
+                  <!-- 简短摘要 -->
+                  <p class="text-xs sm:text-sm text-zinc-500 leading-relaxed line-clamp-2">
+                    ${escapeHtml(post.excerpt)}
+                  </p>
+
+                  <!-- 阅读全文轻引导 -->
+                  <div class="pt-1">
+                    <button type="button" onclick="navigate('post', ${post.id})" class="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 hover:text-zinc-900 transition">
+                      <span>阅读全文</span>
+                      <span class="group-hover:translate-x-0.5 transition-transform">→</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 4.2 沉浸式文章详情页 (Post Detail + Custom Fields + Comments)
+    function renderPostDetailView() {
+      const post = blogData.posts.find(p => p.id === state.activePostId) || blogData.posts[0];
+      const postIndex = blogData.posts.findIndex(p => p.id === post.id);
+      const prevPost = postIndex > 0 ? blogData.posts[postIndex - 1] : null;
+      const nextPost = postIndex < blogData.posts.length - 1 ? blogData.posts[postIndex + 1] : null;
+
+      return `
+        <article class="space-y-8">
+          <!-- 返回导航 -->
+          <div>
+            <button type="button" onclick="navigate('home')" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-900 transition">
+              <span>←</span>
+              <span>返回文章列表</span>
+            </button>
+          </div>
+
+          <!-- 文章头部元信息与大标题 -->
+          <header class="space-y-3.5 pb-6 border-b border-[#EAEAEA]">
+            <div class="flex items-center flex-wrap gap-2 text-xs text-zinc-400">
+              ${post.pinned ? `<span class="px-1.5 py-0.5 rounded bg-zinc-900 text-white text-[10px] font-medium">置顶</span>` : ''}
+              <time class="font-mono text-[11px]">${post.date}</time>
+              <span>·</span>
+              <span class="text-zinc-600">${escapeHtml(post.category)}</span>
+              <span>·</span>
+              <span>${post.wordCount}</span>
+              <span>·</span>
+              <span>${post.readTime}</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 leading-snug">
+              ${escapeHtml(post.title)}
+            </h1>
+          </header>
+
+          <!-- 优雅正文排版区域 -->
+          <div class="space-y-5 text-sm sm:text-[15px] text-zinc-700 leading-[1.85]">
+            ${post.blocks.map(block => renderContentBlock(block)).join('')}
+          </div>
+
+          <!-- 自定义字段 (Custom Fields) 解耦扩展栏：仅当文章存在字段时优雅渲染 -->
+          ${post.customFields && post.customFields.length > 0 ? `
+            <aside aria-label="文章扩展元数据" class="p-3.5 sm:px-4 sm:py-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-zinc-500">
+              ${post.customFields.map(cf => `
+                <div class="flex items-center gap-1.5">
+                  <span class="text-zinc-400">${escapeHtml(cf.label)}：</span>
+                  <span class="text-zinc-700 font-medium">${escapeHtml(cf.value)}</span>
+                </div>
+              `).join('')}
+            </aside>
+          ` : ''}
+
+          <!-- 上一篇 / 下一篇 极简导航 -->
+          <nav class="pt-6 border-t border-[#EAEAEA] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            ${prevPost ? `
+              <button type="button" onclick="navigate('post', ${prevPost.id})" class="p-3.5 rounded-xl bg-[#FAFAFA] hover:bg-zinc-100/80 border border-[#EAEAEA] text-left transition space-y-1">
+                <div class="text-[11px] text-zinc-400">← 上一篇</div>
+                <div class="font-medium text-zinc-800 truncate">${escapeHtml(prevPost.title)}</div>
+              </button>
+            ` : `<div></div>`}
+            ${nextPost ? `
+              <button type="button" onclick="navigate('post', ${nextPost.id})" class="p-3.5 rounded-xl bg-[#FAFAFA] hover:bg-zinc-100/80 border border-[#EAEAEA] text-left sm:text-right transition space-y-1">
+                <div class="text-[11px] text-zinc-400">下一篇 →</div>
+                <div class="font-medium text-zinc-800 truncate">${escapeHtml(nextPost.title)}</div>
+              </button>
+            ` : `<div></div>`}
+          </nav>
+
+          <!-- =============================================================== -->
+          <!-- 独立评论区组件 (Comments: 头像首字母 + 昵称 + 马卡龙头衔 + 回复表单) -->
+          <!-- =============================================================== -->
+          <section id="comments-section" class="pt-8 border-t border-[#EAEAEA] space-y-6">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-zinc-900">读者评论 (${post.comments.length})</h2>
+              <span class="text-[11px] text-zinc-400">文明交流 · 邮箱仅用于识别头衔与头像</span>
+            </div>
+
+            <!-- 评论列表 -->
+            <div class="space-y-4">
+              ${post.comments.length === 0 ? `
+                <div class="py-8 text-center rounded-2xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-400">
+                  暂无评论，欢迎留下你的第一条想法。
+                </div>
+              ` : post.comments.map(c => {
+                const badgeCls = badgeColorMap[c.badge] || badgeColorMap['新访客'];
+                return `
+                  <div class="p-4 sm:p-5 rounded-2xl bg-white border border-[#EAEAEA] space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <!-- 基于首字母的极简头像 -->
+                        <div class="w-7 h-7 rounded-full bg-[#FAFAFA] border border-[#EAEAEA] flex items-center justify-center text-xs font-semibold text-zinc-700 shrink-0">
+                          ${escapeHtml(c.nickname.slice(0, 1))}
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                          <span class="text-xs font-semibold text-zinc-900">${escapeHtml(c.nickname)}</span>
+                          <span class="px-1.5 py-0.2 rounded text-[10px] font-medium border ${badgeCls}">${escapeHtml(c.badge)}</span>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2.5 shrink-0">
+                        <time class="text-[11px] font-mono text-zinc-400 hidden xs:inline">${c.date}</time>
+                        <button type="button" onclick="setReplyTarget(${c.id}, '${escapeHtml(c.nickname)}')" class="text-[11px] text-zinc-400 hover:text-zinc-900 transition">回复</button>
+                      </div>
+                    </div>
+
+                    <div class="pl-0 sm:pl-9.5 space-y-1.5">
+                      ${c.replyTo ? `
+                        <div class="text-[11px] text-zinc-400">回复 <span class="text-zinc-600 font-medium">@${escapeHtml(c.replyTo)}</span>：</div>
+                      ` : ''}
+                      <p class="text-xs sm:text-[13px] text-zinc-700 leading-relaxed break-words">${escapeHtml(c.content)}</p>
+                      <div class="text-[10px] font-mono text-zinc-400 xs:hidden">${c.date}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 发表评论表单 -->
+            <form onsubmit="submitComment(event, ${post.id})" class="p-4 sm:p-5 rounded-2xl bg-[#FAFAFA] border border-[#EAEAEA] space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-semibold text-zinc-900">
+                  ${state.replyTarget ? `正在回复 @${escapeHtml(state.replyTarget.nickname)}` : '发表新评论'}
+                </h3>
+                ${state.replyTarget ? `
+                  <button type="button" onclick="cancelReplyTarget()" class="text-[11px] text-zinc-400 hover:text-zinc-900">取消回复</button>
+                ` : ''}
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="sr-only" for="cmt-nickname">昵称（必填）</label>
+                  <input id="cmt-nickname" type="text" required placeholder="你的昵称 *" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" />
+                </div>
+                <div>
+                  <label class="sr-only" for="cmt-email">邮箱（必填）</label>
+                  <input id="cmt-email" type="email" required placeholder="电子邮箱 * (用于匹配头衔)" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" />
+                </div>
+              </div>
+
+              <div>
+                <label class="sr-only" for="cmt-content">评论正文</label>
+                <textarea id="cmt-content" rows="3" required placeholder="写下你的思考与建议..." class="w-full p-3 rounded-xl bg-white border border-[#EAEAEA] text-xs sm:text-[13px] text-zinc-900 placeholder:text-zinc-400 leading-relaxed focus:outline-none focus:border-zinc-400 resize-y"></textarea>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span class="text-[11px] text-zinc-400">支持自动识别友链与老读者头衔</span>
+                <button type="submit" class="h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition shrink-0">提交评论</button>
+              </div>
+            </form>
+          </section>
+        </article>
+      `;
+    }
+
+    // 渲染正文结构化排版块
+    function renderContentBlock(block) {
+      switch (block.type) {
+        case 'h2':
+          return `<h2 class="text-base sm:text-lg font-semibold text-zinc-900 pt-3 tracking-tight">${escapeHtml(block.text)}</h2>`;
+        case 'quote':
+          return `<blockquote class="px-4 py-3 rounded-r-xl bg-[#FAFAFA] border-l-2 border-zinc-900 text-zinc-600 text-xs sm:text-sm leading-relaxed">${escapeHtml(block.text)}</blockquote>`;
+        case 'ul':
+          return `
+            <ul class="space-y-2 pl-4 list-disc marker:text-zinc-300">
+              ${block.items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+            </ul>
+          `;
+        case 'code':
+          return `
+            <div class="rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] overflow-hidden">
+              <div class="px-3.5 py-1.5 border-b border-[#EAEAEA] flex items-center justify-between text-[10px] font-mono text-zinc-400">
+                <span>${escapeHtml(block.lang || 'code')}</span>
+                <span>Mono Template Hook</span>
+              </div>
+              <pre class="p-3.5 text-xs font-mono text-zinc-800 overflow-x-auto leading-relaxed"><code>${escapeHtml(block.code)}</code></pre>
+            </div>
+          `;
+        default:
+          return `<p>${escapeHtml(block.text)}</p>`;
+      }
+    }
+
+    // 4.3 归档页 (Archives: 按年份分组时间轴极简目录)
+    function renderArchivesView() {
+      const grouped = {};
+      [...blogData.posts]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .forEach(p => {
+          const year = p.date.slice(0, 4);
+          if (!grouped[year]) grouped[year] = [];
+          grouped[year].push(p);
+        });
+
+      const years = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+
+      return `
+        <div class="space-y-8">
+          <header class="pb-5 border-b border-[#EAEAEA] space-y-1.5">
+            <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-zinc-900">文章归档</h1>
+            <p class="text-xs text-zinc-400">共收录 ${blogData.posts.length} 篇公开发布的文章，按时间倒序索引。</p>
+          </header>
+
+          <div class="space-y-8">
+            ${years.map(year => `
+              <section class="space-y-3">
+                <div class="flex items-center gap-3">
+                  <h2 class="text-sm font-mono font-semibold text-zinc-900">${year}</h2>
+                  <div class="h-[1px] flex-1 bg-[#EAEAEA]"></div>
+                  <span class="text-[11px] font-mono text-zinc-400">${grouped[year].length} 篇</span>
+                </div>
+                <ul class="divide-y divide-[#F4F4F5]">
+                  ${grouped[year].map(p => `
+                    <li class="py-3 flex items-baseline justify-between gap-4 group">
+                      <button type="button" onclick="navigate('post', ${p.id})" class="text-xs sm:text-sm text-zinc-800 group-hover:text-zinc-500 text-left transition truncate">
+                        ${escapeHtml(p.title)}
+                      </button>
+                      <div class="flex items-center gap-2.5 shrink-0 text-[11px] text-zinc-400">
+                        <span class="hidden sm:inline px-2 py-0.5 rounded bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-500">${escapeHtml(p.category)}</span>
+                        <time class="font-mono">${p.date.slice(5)}</time>
+                      </div>
+                    </li>
+                  `).join('')}
+                </ul>
+              </section>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 4.4 独立页面模板演示：友链 (Links)
+    function renderLinksView() {
+      return `
+        <div class="space-y-8">
+          <header class="pb-5 border-b border-[#EAEAEA] space-y-1.5">
+            <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-zinc-900">友人帐</h1>
+            <p class="text-xs sm:text-sm text-zinc-500 leading-relaxed">
+              那些在互联网角落里坚持独立写作与思考的朋友们（由后台独立页面模板 <code class="px-1.5 py-0.5 rounded bg-[#FAFAFA] border border-[#EAEAEA] font-mono text-[11px]">page-links.php</code> 渲染）。
+            </p>
+          </header>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${blogData.friendLinks.map(link => `
+              <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" onclick="event.preventDefault(); showToast('已模拟访问友链：${escapeHtml(link.name)}')" class="p-4 rounded-2xl bg-white hover:bg-[#FAFAFA] border border-[#EAEAEA] hover:border-zinc-300 transition flex items-start gap-3 group">
+                <div class="w-9 h-9 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] flex items-center justify-center text-xs font-semibold text-zinc-800 shrink-0 group-hover:bg-zinc-900 group-hover:text-white transition">
+                  ${escapeHtml(link.name.slice(0, 1))}
+                </div>
+                <div class="min-w-0 space-y-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs sm:text-sm font-semibold text-zinc-900 truncate">${escapeHtml(link.name)}</span>
+                    <span class="text-[11px] text-zinc-400 group-hover:translate-x-0.5 transition-transform">↗</span>
+                  </div>
+                  <p class="text-xs text-zinc-500 leading-relaxed line-clamp-2">${escapeHtml(link.desc)}</p>
+                </div>
+              </a>
+            `).join('')}
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-500 space-y-1.5">
+            <div class="font-medium text-zinc-800">申请交换友链</div>
+            <p class="leading-relaxed">欢迎保持长期原创更新的独立博客交换链接，请确保站点支持 HTTPS 且无侵入式广告。</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // 4.5 独立页面模板演示：关于 (About)
+    function renderAboutView() {
+      const about = blogData.aboutContent;
+      return `
+        <div class="space-y-8">
+          <header class="pb-5 border-b border-[#EAEAEA] space-y-1.5">
+            <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-zinc-900">${escapeHtml(about.title)}</h1>
+            <div class="text-[11px] font-mono text-zinc-400">最后更新于 ${about.updatedAt} · 通用单页模板 default.php</div>
+          </header>
+
+          <div class="space-y-5 text-sm sm:text-[15px] text-zinc-700 leading-[1.85]">
+            ${about.paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[#FAFAFA] border border-[#EAEAEA] space-y-3 text-xs">
+            <div class="font-semibold text-zinc-900">主题设计规范速览</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+              <div class="p-3 rounded-xl bg-white border border-[#EAEAEA]">
+                <div class="text-zinc-400 text-[11px]">阅读宽度</div>
+                <div class="font-mono font-medium text-zinc-900 mt-0.5">720px 单栏</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-[#EAEAEA]">
+                <div class="text-zinc-400 text-[11px]">主画布底色</div>
+                <div class="font-mono font-medium text-zinc-900 mt-0.5">#FFFFFF</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-[#EAEAEA]">
+                <div class="text-zinc-400 text-[11px]">分割线规范</div>
+                <div class="font-mono font-medium text-zinc-900 mt-0.5">1px #EAEAEA</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-[#EAEAEA]">
+                <div class="text-zinc-400 text-[11px]">架构原则</div>
+                <div class="font-mono font-medium text-zinc-900 mt-0.5">与内核解耦</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. 评论交互与回复逻辑
+    // =========================================================================
+    function setReplyTarget(commentId, nickname) {
+      state.replyTarget = { id: commentId, nickname };
+      renderView();
+      const textarea = document.getElementById('cmt-content');
+      if (textarea) {
+        textarea.focus();
+        textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function cancelReplyTarget() {
+      state.replyTarget = null;
+      renderView();
+    }
+
+    function submitComment(event, postId) {
+      event.preventDefault();
+      const nickInput = document.getElementById('cmt-nickname');
+      const emailInput = document.getElementById('cmt-email');
+      const contentInput = document.getElementById('cmt-content');
+
+      const nickname = nickInput.value.trim();
+      const email = emailInput.value.trim().toLowerCase();
+      const content = contentInput.value.trim();
+
+      if (!nickname || !email || !content) {
+        showToast('请完整填写昵称、邮箱与评论内容');
+        return;
+      }
+
+      // 模拟后台基于邮箱自动授予用户头衔
+      let autoBadge = '新访客';
+      if (email === 'admin@mono.blog') autoBadge = '博主';
+      else if (email.includes('studio') || email.includes('example.org')) autoBadge = '友链伙伴';
+      else if (email.includes('dev') || email.includes('example.com')) autoBadge = '资深读者';
+
+      const post = blogData.posts.find(p => p.id === postId);
+      if (post) {
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+        post.comments.push({
+          id: Date.now(),
+          nickname,
+          email,
+          badge: autoBadge,
+          date: dateStr,
+          content,
+          replyTo: state.replyTarget ? state.replyTarget.nickname : null
+        });
+      }
+
+      state.replyTarget = null;
+      renderView();
+      showToast(`评论已发布（自动匹配头衔：${autoBadge}）`);
+    }
+
+    // =========================================================================
+    // 6. 工具函数
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-zinc-800 flex items-center gap-2 transition-all duration-200 translate-y-2 opacity-0 max-w-full';
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span><span class="truncate">${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0');
+        setTimeout(() => el.remove(), 220);
+      }, 2400);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTopNav();
+      renderView();
+    });
+  </script>
+</body>
+</html>

@@ -12,7 +12,10 @@
     "autoload": {
         "psr-4": {
             "Eira\\": "app/"
-        }
+        },
+        "files": [
+            "app/Core/helpers.php"
+        ]
     },
     "config": {
         "optimize-autoloader": true,
