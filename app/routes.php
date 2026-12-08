@@ -73,6 +73,7 @@ Router::post('/admin/media/{id}/delete', [MediaController::class, 'delete']);
 Router::get('/admin/themes', [ThemeController::class, 'index']);
 Router::post('/admin/themes/{name}/activate', [ThemeController::class, 'activate']);
 Router::post('/admin/themes/{name}/options', [ThemeController::class, 'saveOptions']);
+Router::post('/admin/themes/upload', [ThemeController::class, 'upload']);
 Router::get('/admin/plugins', [PluginController::class, 'index']);
 Router::post('/admin/plugins/{name}/toggle', [PluginController::class, 'toggle']);
 Router::post('/admin/plugins/{name}/options', [PluginController::class, 'saveOptions']);

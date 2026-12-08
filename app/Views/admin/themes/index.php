@@ -11,8 +11,20 @@ $pageSubtitle = '前端主题切换与独立配置（与核心系统解耦）';
 <div class="space-y-4 sm:space-y-5">
   <div class="p-4 rounded-2xl bg-white border border-[#EAEAEA] text-xs text-zinc-600 leading-relaxed space-y-1">
     <p>系统核心与前端主题完全解耦：切换主题不会改动文章、独立页面、自定义字段或评论数据。</p>
-    <p>安装新主题：把带有 theme.json 的主题文件夹上传到 content/themes/ 目录，它会自动出现在这里。</p>
+    <p>安装新主题：上传 zip 压缩包（内含 theme.json），系统会自动解压到 content/themes/ 目录。</p>
   </div>
+
+  <!-- 上传主题 -->
+  <form method="post" action="/admin/themes/upload" enctype="multipart/form-data" class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EAEAEA] space-y-3 text-xs">
+    <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
+    <input type="hidden" name="back" value="/admin/themes" />
+    <h3 class="font-semibold text-zinc-900">上传新主题</h3>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <input type="file" name="theme_zip" accept=".zip" required class="flex-1 h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-700 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:text-zinc-700 hover:file:bg-zinc-200 file:cursor-pointer" />
+      <button type="submit" class="flex items-center justify-center h-9 px-4 rounded-xl bg-zinc-900 text-white font-medium hover:bg-zinc-800 shrink-0">上传安装</button>
+    </div>
+    <p class="text-[11px] text-zinc-400">支持 zip 格式，最大 10MB。压缩包需包含 theme.json 清单文件。</p>
+  </form>
 
   <?php if ($themes === []): ?>
     <div class="bg-white rounded-2xl border border-[#EAEAEA] p-4 text-xs text-zinc-400">content/themes 目录下还没有主题。</div>
