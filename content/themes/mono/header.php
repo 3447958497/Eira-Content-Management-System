@@ -39,6 +39,15 @@ $navItems = [
   <meta property="og:description" content="<?= e($description !== '' ? $description : $siteSubtitle) ?>" />
   <meta property="og:type" content="website" />
   <link rel="alternate" type="application/rss+xml" title="<?= e($siteTitle) ?> RSS" href="/feed.xml" />
+  <script>
+    // 深色模式初始化（避免闪烁）
+    (function() {
+      const saved = localStorage.getItem('eira-theme');
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
   <!-- 引入 Tailwind CSS（沿用原型的 CDN 方式） -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -46,6 +55,7 @@ $navItems = [
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -62,49 +72,81 @@ $navItems = [
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     /* 细腻阅读选区配色 */
     ::selection { background-color: #18181B; color: #FFFFFF; }
+    .dark ::selection { background-color: #FFFFFF; color: #18181B; }
   </style>
 </head>
-<body class="bg-[#FFFFFF] text-zinc-900 font-sans antialiased overflow-x-hidden min-h-screen flex flex-col">
+<body class="bg-white text-zinc-900 dark:bg-[#18181B] dark:text-zinc-100 font-sans antialiased overflow-x-hidden min-h-screen flex flex-col">
 
   <!-- 全局极简顶栏 -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#EAEAEA]">
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#18181B]/95 backdrop-blur-md border-b border-[#EAEAEA] dark:border-zinc-800">
     <div class="max-w-[720px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
-      <!-- 左侧站点名称 -->
-      <a href="/" class="flex items-center gap-2 text-left group shrink-0">
-        <span class="text-base sm:text-lg font-semibold tracking-tight text-zinc-900 group-hover:opacity-75 transition"><?= e($siteTitle) ?></span>
-        <span class="text-xs font-mono text-zinc-400 hidden sm:inline">/ Mono</span>
-      </a>
+      <!-- 左侧站点名称 + 移动端汉堡按钮 -->
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" onclick="toggleMobileMenu()" aria-label="菜单" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition shrink-0 sm:hidden">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <a href="/" class="flex items-center gap-2 text-left group shrink-0">
+          <span class="text-base sm:text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 group-hover:opacity-75 transition"><?= e($siteTitle) ?></span>
+          <span class="text-xs font-mono text-zinc-400 hidden sm:inline">/ Mono</span>
+        </a>
+      </div>
 
-      <!-- 右侧导航 + 搜索按钮 -->
+      <!-- 右侧导航 + 深色模式 + 搜索按钮 -->
       <div class="flex items-center gap-1 sm:gap-2 min-w-0">
-        <nav class="flex items-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar">
+        <nav class="hidden sm:flex items-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar">
           <?php foreach ($navItems as $item): ?>
             <?php $active = $currentNav === $item['key']; ?>
-            <a href="<?= e($item['url']) ?>" class="h-8 px-2.5 sm:px-3 rounded-lg text-xs sm:text-[13px] transition whitespace-nowrap <?= $active ? 'text-zinc-900 font-medium bg-[#FAFAFA]' : 'text-zinc-500 hover:text-zinc-900 hover:bg-[#FAFAFA]/60' ?>"><?= e($item['label']) ?></a>
+            <a href="<?= e($item['url']) ?>" class="h-8 px-2.5 sm:px-3 rounded-lg text-xs sm:text-[13px] transition whitespace-nowrap <?= $active ? 'text-zinc-900 dark:text-zinc-100 font-medium bg-zinc-100 dark:bg-zinc-800' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60' ?>"><?= e($item['label']) ?></a>
           <?php endforeach; ?>
         </nav>
 
-        <div class="h-3.5 w-[1px] bg-[#EAEAEA] mx-1 shrink-0"></div>
+        <div class="h-3.5 w-[1px] bg-[#EAEAEA] dark:bg-zinc-800 mx-1 shrink-0"></div>
 
-        <button type="button" onclick="toggleSearchBar()" aria-label="站内搜索" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-900 hover:bg-[#FAFAFA] transition shrink-0">
+        <!-- 深色模式切换按钮 -->
+        <button type="button" onclick="toggleDarkMode()" aria-label="切换深色模式" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition shrink-0">
+          <svg class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+
+        <button type="button" onclick="toggleSearchBar()" aria-label="站内搜索" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition shrink-0">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </button>
       </div>
     </div>
 
+    <!-- 移动端导航菜单（汉堡菜单展开） -->
+    <div id="mobile-menu" class="hidden sm:hidden border-t border-[#EAEAEA] dark:border-zinc-800 bg-white dark:bg-[#18181B]">
+      <nav class="max-w-[720px] mx-auto px-4 py-2 flex flex-col">
+        <?php foreach ($navItems as $item): ?>
+          <?php $active = $currentNav === $item['key']; ?>
+          <a href="<?= e($item['url']) ?>" class="h-10 px-3 rounded-lg text-sm transition flex items-center <?= $active ? 'text-zinc-900 dark:text-zinc-100 font-medium bg-zinc-100 dark:bg-zinc-800' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100' ?>"><?= e($item['label']) ?></a>
+        <?php endforeach; ?>
+      </nav>
+    </div>
+
     <!-- 可展开的轻量站内搜索条（GET 参数 ?q= 实现） -->
-    <div id="search-bar-panel" class="<?= $q !== '' ? '' : 'hidden' ?> border-t border-[#EAEAEA] bg-[#FAFAFA]">
+    <div id="search-bar-panel" class="<?= $q !== '' ? '' : 'hidden' ?> border-t border-[#EAEAEA] dark:border-zinc-800 bg-[#FAFAFA] dark:bg-zinc-900">
       <div class="max-w-[720px] mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2">
         <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <form method="get" action="/" class="flex-1 min-w-0 flex items-center gap-2">
-          <input id="global-search-input" type="text" name="q" value="<?= e($q) ?>" placeholder="输入关键词实时筛选文章标题或摘要..." class="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none" />
-          <button type="submit" class="text-xs text-zinc-400 hover:text-zinc-900 px-1.5">搜索</button>
+          <input id="global-search-input" type="text" name="q" value="<?= e($q) ?>" placeholder="输入关键词实时筛选文章标题或摘要..." class="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none" />
+          <button type="submit" class="text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 px-1.5">搜索</button>
         </form>
-        <button type="button" onclick="clearSearch()" class="text-xs text-zinc-400 hover:text-zinc-900 px-1.5">清空</button>
-        <button type="button" onclick="toggleSearchBar(false)" class="text-xs text-zinc-400 hover:text-zinc-900 px-1.5">收起</button>
+        <button type="button" onclick="clearSearch()" class="text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 px-1.5">清空</button>
+        <button type="button" onclick="toggleSearchBar(false)" class="text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 px-1.5">收起</button>
       </div>
     </div>
   </header>
 
   <!-- 主阅读内容容器（单栏居中） -->
   <main id="app-main" class="flex-1 w-full max-w-[720px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+  <script>
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('eira-theme', isDark ? 'dark' : 'light');
+    }
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+  </script>

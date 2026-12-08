@@ -231,11 +231,11 @@ echo View::fetch('theme/header', [
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="sr-only" for="cmt-nickname">昵称（必填）</label>
-          <input id="cmt-nickname" type="text" name="nickname" required placeholder="你的昵称 *" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" />
+          <input id="cmt-nickname" type="text" name="nickname" required placeholder="你的昵称 *" value="<?= e($authUser['display_name'] ?? $authUser['username'] ?? '') ?>" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" />
         </div>
         <div>
           <label class="sr-only" for="cmt-email">邮箱（必填）</label>
-          <input id="cmt-email" type="email" name="email" required placeholder="电子邮箱 *（用于匹配头衔）" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" />
+          <input id="cmt-email" type="email" name="email" required placeholder="电子邮箱 *（用于匹配头衔）" value="<?= e($authUser['email'] ?? '') ?>" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" />
         </div>
       </div>
 
