@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>墨白 CMS · 独立博客管理后台</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Inter 与 Noto Sans SC 字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 隐藏横向滚动条但保留顺滑滚动体验 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 移动端安全区适配 */
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 1rem);
+    }
+  </style>
+</head>
+<body class="bg-[#FAFAFA] text-zinc-900 font-sans antialiased selection:bg-zinc-900 selection:text-white overflow-x-hidden">
+
+  <!-- 移动端顶部固定栏 (<1024px 显示) -->
+  <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#EAEAEA] px-4 h-14 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button type="button" onclick="toggleMobileSidebar()" class="w-9 h-9 -ml-1.5 rounded-xl flex items-center justify-center text-zinc-700 hover:bg-zinc-100 active:bg-zinc-200 transition shrink-0" aria-label="打开导航菜单">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="w-6 h-6 rounded-md bg-zinc-900 text-white flex items-center justify-center text-xs font-semibold shrink-0">墨</div>
+      <span id="mobile-header-title" class="font-semibold text-sm tracking-tight text-zinc-900 truncate">控制台</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" onclick="navigateTo('write')" class="h-9 px-3 rounded-xl bg-zinc-900 active:bg-zinc-800 text-white text-xs font-medium inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        <span>写文章</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 移动端侧边栏遮罩 -->
+  <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 z-40 bg-zinc-900/25 backdrop-blur-[1px] hidden lg:hidden transition-opacity"></div>
+
+  <div class="min-h-screen flex">
+    <!-- 左侧主导航栏 (桌面端固定 240px / 移动端抽屉式滑出) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 lg:w-60 bg-white border-r border-[#EAEAEA] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <!-- 顶部品牌与站点预览 -->
+      <div class="h-14 lg:h-16 px-5 flex items-center justify-between border-b border-[#EAEAEA] shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-zinc-900 text-white flex items-center justify-center text-xs font-semibold">墨</div>
+          <div>
+            <div class="text-sm font-semibold tracking-tight text-zinc-900 leading-none">墨白 CMS</div>
+            <div class="text-[11px] text-zinc-400 mt-1 font-mono">Core v2.0.4</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="showToast('已模拟在新标签页打开前台站点')" title="访问前台站点" class="h-8 px-2.5 rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] hover:bg-white text-[11px] text-zinc-600 hover:text-zinc-900 inline-flex items-center gap-1 transition">
+            <span>站点</span>
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </button>
+          <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-900" aria-label="关闭菜单">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 分组导航菜单 -->
+      <nav id="sidebar-nav" class="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
+        <!-- JS 动态渲染 -->
+      </nav>
+
+      <!-- 底部管理员卡片 -->
+      <div class="p-3.5 border-t border-[#EAEAEA] shrink-0 pb-safe">
+        <div class="px-3 py-2.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] flex items-center justify-between">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-7 h-7 rounded-full bg-zinc-900 text-white flex items-center justify-center text-xs font-medium shrink-0">林</div>
+            <div class="truncate">
+              <div class="text-xs font-medium text-zinc-900 truncate">林深见鹿</div>
+              <div class="text-[11px] text-zinc-400 truncate">管理员 · Administrator</div>
+            </div>
+          </div>
+          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="系统运行正常"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧主内容区 -->
+    <main class="flex-1 lg:pl-60 min-w-0 flex flex-col">
+      <!-- 桌面端顶部上下文栏 (移动端复用下方精简工具栏，避免双重顶栏挤压) -->
+      <div class="hidden lg:flex bg-white border-b border-[#EAEAEA] px-8 h-16 items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+          <h1 id="page-title" class="text-lg font-semibold tracking-tight text-zinc-900">控制台</h1>
+          <span id="page-subtitle" class="text-xs text-zinc-400 truncate"></span>
+        </div>
+        <div id="top-actions" class="flex items-center gap-2.5 shrink-0">
+          <!-- 动态顶部操作按钮 -->
+        </div>
+      </div>
+
+      <!-- 移动端页面副标题与上下文操作条 (仅在有上下文操作时在移动端展示) -->
+      <div id="mobile-context-bar" class="lg:hidden bg-white border-b border-[#EAEAEA] px-4 py-2.5 flex items-center justify-between gap-2 empty:hidden">
+        <!-- JS 动态注入 -->
+      </div>
+
+      <!-- 主视图内容容器 -->
+      <div id="view-container" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+        <!-- JS 动态渲染视图 -->
+      </div>
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 模态弹窗与移动端底部抽屉组件 -->
+  <!-- ======================================================================= -->
+
+  <!-- 1. 独立页面新建/编辑弹窗 -->
+  <div id="page-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-zinc-900/25 backdrop-blur-[1px]" onclick="closePageModal()"></div>
+    <div class="relative z-10 w-full max-w-2xl mx-auto mt-6 sm:mt-14 px-3 sm:px-4">
+      <div class="bg-white rounded-2xl border border-[#EAEAEA] shadow-xl overflow-hidden flex flex-col max-h-[88vh]">
+        <div class="px-5 py-4 border-b border-[#EAEAEA] flex items-center justify-between shrink-0">
+          <h3 id="page-modal-heading" class="text-sm font-semibold text-zinc-900">编辑独立页面</h3>
+          <button type="button" onclick="closePageModal()" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="p-5 space-y-4 text-xs overflow-y-auto">
+          <input type="hidden" id="pg-id" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1.5">页面标题</label>
+              <input id="pg-title" type="text" placeholder="例如：关于我 / 友人帐" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-400" />
+            </div>
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1.5">固定路径 (Slug)</label>
+              <input id="pg-slug" type="text" placeholder="about" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] font-mono text-zinc-800 focus:outline-none focus:bg-white focus:border-zinc-400" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1.5">页面模板 (主题提供)</label>
+              <select id="pg-template" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none focus:bg-white">
+                <option value="default.php">默认单页 (default.php)</option>
+                <option value="page-links.php">友情链接 (page-links.php)</option>
+                <option value="page-archives.php">时间归档 (page-archives.php)</option>
+                <option value="page-guestbook.php">留言板 (page-guestbook.php)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1.5">导航排序权重</label>
+              <input id="pg-order" type="number" value="1" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none focus:bg-white" />
+            </div>
+            <div class="flex items-center sm:items-end pb-1">
+              <label class="inline-flex items-center gap-2 text-zinc-700 cursor-pointer select-none h-9">
+                <input id="pg-visible" type="checkbox" checked class="w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-0" />
+                <span>显示在顶部导航</span>
+              </label>
+            </div>
+          </div>
+          <div>
+            <label class="block font-medium text-zinc-700 mb-1.5">页面正文 (Markdown)</label>
+            <textarea id="pg-content" rows="6" placeholder="输入独立页面的正文内容..." class="w-full p-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] leading-relaxed text-zinc-800 focus:outline-none focus:bg-white focus:border-zinc-400"></textarea>
+          </div>
+        </div>
+        <div class="px-5 py-3.5 bg-[#FAFAFA] border-t border-[#EAEAEA] flex justify-end gap-2 shrink-0">
+          <button type="button" onclick="closePageModal()" class="h-9 px-4 rounded-xl border border-[#EAEAEA] bg-white text-xs font-medium text-zinc-600 hover:text-zinc-900">取消</button>
+          <button type="button" onclick="savePage()" class="h-9 px-4 rounded-xl bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800">保存页面</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 主题 & 插件独立配置弹窗 (动态读取扩展注册的选项) -->
+  <div id="extension-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-zinc-900/25 backdrop-blur-[1px]" onclick="closeExtensionModal()"></div>
+    <div class="relative z-10 w-full max-w-lg mx-auto mt-10 sm:mt-20 px-3 sm:px-4">
+      <div class="bg-white rounded-2xl border border-[#EAEAEA] shadow-xl overflow-hidden flex flex-col max-h-[85vh]">
+        <div class="px-5 py-4 border-b border-[#EAEAEA] flex items-center justify-between shrink-0">
+          <div class="min-w-0 pr-2">
+            <h3 id="ext-modal-title" class="text-sm font-semibold text-zinc-900 truncate">扩展配置</h3>
+            <p id="ext-modal-desc" class="text-[11px] text-zinc-400 mt-0.5 truncate">独立声明的配置项</p>
+          </div>
+          <button type="button" onclick="closeExtensionModal()" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="ext-modal-body" class="p-5 space-y-4 text-xs overflow-y-auto">
+          <!-- 动态表单 -->
+        </div>
+        <div class="px-5 py-3.5 bg-[#FAFAFA] border-t border-[#EAEAEA] flex justify-end gap-2 shrink-0">
+          <button type="button" onclick="closeExtensionModal()" class="h-9 px-4 rounded-xl border border-[#EAEAEA] bg-white text-xs font-medium text-zinc-600">取消</button>
+          <button type="button" onclick="saveExtensionOptions()" class="h-9 px-4 rounded-xl bg-zinc-900 text-white text-xs font-medium">保存配置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 评论快捷回复弹窗 -->
+  <div id="reply-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-zinc-900/25 backdrop-blur-[1px]" onclick="closeReplyModal()"></div>
+    <div class="relative z-10 w-full max-w-md mx-auto mt-16 sm:mt-24 px-3 sm:px-4">
+      <div class="bg-white rounded-2xl border border-[#EAEAEA] shadow-xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
+          <h3 id="reply-modal-title" class="text-sm font-semibold text-zinc-900">回复访客评论</h3>
+          <button type="button" onclick="closeReplyModal()" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-900">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="p-5 space-y-3 text-xs">
+          <input type="hidden" id="reply-target-id" />
+          <div id="reply-quote" class="p-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-500 leading-relaxed line-clamp-3"></div>
+          <textarea id="reply-modal-textarea" rows="4" placeholder="输入博主回复内容（保存后将自动批准原评论）..." class="w-full p-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-400"></textarea>
+        </div>
+        <div class="px-5 py-3.5 bg-[#FAFAFA] border-t border-[#EAEAEA] flex justify-end gap-2">
+          <button type="button" onclick="closeReplyModal()" class="h-9 px-4 rounded-xl border border-[#EAEAEA] bg-white text-xs font-medium text-zinc-600">取消</button>
+          <button type="button" onclick="confirmReplyModal()" class="h-9 px-4 rounded-xl bg-zinc-900 text-white text-xs font-medium">发送回复</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局 Toast 轻提示容器 -->
+  <div id="toast-container" class="fixed bottom-5 right-4 left-4 sm:left-auto sm:right-5 z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 核心博客系统状态 (纯正博客数据结构，系统与主题 100% 解耦)
+    // =========================================================================
+    const state = {
+      activeRoute: 'dashboard',
+      editingPostId: null,
+      // 编辑器响应式状态
+      editorSplitPreview: false,      // 桌面端分栏预览
+      mobileEditorTab: 'write',       // 移动端标签切换: 'write' | 'preview'
+      mobilePropsDrawerOpen: false,   // 移动端属性设置底部抽屉状态
+
+      // 文章列表筛选状态
+      postSearch: '',
+      postStatusFilter: 'all',
+      postCategoryFilter: 'all',
+      selectedPostIds: [],
+
+      // 评论筛选状态
+      commentFilter: 'all',
+
+      // 当前打开设置的扩展对象
+      currentExtConfig: null,
+
+      // 博客文章库
+      posts: [
+        {
+          id: 1,
+          title: '如何构建一个系统与主题完全解耦的轻量级博客引擎',
+          slug: 'decoupled-blog-cms-architecture',
+          categoryId: 1,
+          tags: ['架构设计', '后端', '极简主义'],
+          status: 'published',
+          pinned: true,
+          date: '2026-12-06 14:30',
+          views: 1420,
+          content: '一个健康的博客系统，其核心职责应当聚焦于内容的持久化、分类聚合、评论安全校验以及标准化的模板钩子输出。\n\n### 为什么需要严格解耦？\n将前端视觉布局（无论是单栏杂志风、双栏知识库风还是极简归档风）完全下沉到独立主题层，后台仅维护纯净的结构化数据与通用自定义字段（Custom Fields）。\n\n> 后台管数据与秩序，主题管呈现与风格。',
+          customFields: [
+            { key: 'cover_image', value: 'https://placehold.co/800x400/f4f4f5/52525b?text=Architecture' },
+            { key: 'reading_time', value: '6 min' }
+          ]
+        },
+        {
+          id: 2,
+          title: '纯白界面排版笔记：克制的留白与 1px 边框体系',
+          slug: 'pure-white-ui-typography-notes',
+          categoryId: 2,
+          tags: ['UI设计', '排版'],
+          status: 'published',
+          pinned: false,
+          date: '2026-12-02 09:15',
+          views: 968,
+          content: '在高对比度的纯白画布上，过重的阴影会破坏页面的呼吸感。采用 `#EAEAEA` 极细边框区分信息层级，能让长文阅读与后台管理都保持高度专注。',
+          customFields: [
+            { key: 'subtitle_note', value: '设计随笔系列 · 第十四期' }
+          ]
+        },
+        {
+          id: 3,
+          title: '独立博客评论区的用户头衔与反垃圾策略实践',
+          slug: 'blog-comment-badges-and-antispam',
+          categoryId: 1,
+          tags: ['社区互动', '工程实践'],
+          status: 'published',
+          pinned: false,
+          date: '2026-11-25 20:45',
+          views: 715,
+          content: '引导访客填写昵称与有效邮箱不仅能防止自动化脚本灌水，还能通过邮箱匹配为老访客自动授予“老朋友”、“技术达人”等专属头衔徽章。',
+          customFields: []
+        },
+        {
+          id: 4,
+          title: '2026 年末技术书单与年度工作流整理',
+          slug: '2026-reading-list-and-workflow',
+          categoryId: 3,
+          tags: ['阅读', '年度总结'],
+          status: 'draft',
+          pinned: false,
+          date: '2026-12-08 11:20',
+          views: 0,
+          content: '草稿大纲：\n1. 《设计心理学》重读笔记\n2. 本地 Markdown 写作与图床自动同步脚本...',
+          customFields: []
+        }
+      ],
+
+      // 独立页面
+      pages: [
+        { id: 101, title: '关于我', slug: 'about', template: 'default.php', order: 1, visible: true, updatedAt: '2026-11-20', content: '你好，我是林深见鹿。一名热衷于极简工具与长期写作的独立开发者。' },
+        { id: 102, title: '友人帐', slug: 'links', template: 'page-links.php', order: 2, visible: true, updatedAt: '2026-12-04', content: '欢迎各位独立博友交换友链，请保持站点长期稳定更新。' },
+        { id: 103, title: '文章归档', slug: 'archives', template: 'page-archives.php', order: 3, visible: true, updatedAt: '2026-12-06', content: '按年份与月份索引全站所有公开发布的文章。' },
+        { id: 104, title: '留言板', slug: 'guestbook', template: 'page-guestbook.php', order: 4, visible: true, updatedAt: '2026-12-07', content: '路过此地的朋友，欢迎留下你的足迹与想法。' }
+      ],
+
+      // 分类目录
+      categories: [
+        { id: 1, name: '技术架构', slug: 'engineering', description: '系统设计、后端开发与工程实践笔记' },
+        { id: 2, name: '设计美学', slug: 'design', description: '极简界面、字体排版与交互思考' },
+        { id: 3, name: '生活随笔', slug: 'essays', description: '阅读感悟、年度复盘与日常记录' }
+      ],
+
+      // 评论列表 (纯净访客信息，无杂乱 IP 属地标签)
+      comments: [
+        {
+          id: 301,
+          nickname: '苏打水',
+          email: 'soda@example.com',
+          badge: '老朋友',
+          postTitle: '如何构建一个系统与主题完全解耦的轻量级博客引擎',
+          content: '非常赞同！后台保持纯粹的数据管理，主题通过标准 Hook 或自定义字段渲染，以后更换任何主题都毫无历史包袱。',
+          status: 'pending',
+          date: '2026-12-08 16:42',
+          reply: ''
+        },
+        {
+          id: 302,
+          nickname: '山风与海',
+          email: 'windsea@studio.cn',
+          badge: '技术达人',
+          postTitle: '纯白界面排版笔记：克制的留白与 1px 边框体系',
+          content: '这种纯白加细线的后台看着太舒服了，在手机端浏览和操作也非常顺手。',
+          status: 'approved',
+          date: '2026-12-07 21:15',
+          reply: '感谢认可，保持克制与响应式体验确实能提升写作专注度。'
+        },
+        {
+          id: 303,
+          nickname: '陈默',
+          email: 'chenmo@dev.io',
+          badge: '博友',
+          postTitle: '独立博客评论区的用户头衔与反垃圾策略实践',
+          content: '请问自定义字段支持在独立页面中使用吗？想用来配置友链页面的描述信息。',
+          status: 'pending',
+          date: '2026-12-08 10:08',
+          reply: ''
+        },
+        {
+          id: 304,
+          nickname: 'Promo_Bot',
+          email: 'promo@spam-link.xyz',
+          badge: '新访客',
+          postTitle: '留言板',
+          content: 'Cheap luxury watches & casino bonus click here...',
+          status: 'spam',
+          date: '2026-12-06 03:19',
+          reply: ''
+        }
+      ],
+
+      // 用户头衔规则 (支持自定义配置与柔和马卡龙色徽章)
+      badges: [
+        { id: 1, name: '博主', rule: '管理员认证邮箱自动佩戴', style: 'bg-zinc-900 text-white border-zinc-900' },
+        { id: 2, name: '老朋友', rule: '友链白名单或互动超过 10 次', style: 'bg-rose-50 text-rose-600 border-rose-200' },
+        { id: 3, name: '技术达人', rule: '技术专栏高质量评论认证', style: 'bg-sky-50 text-sky-600 border-sky-200' },
+        { id: 4, name: '博友', rule: '评论填写有效独立博客站点', style: 'bg-emerald-50 text-emerald-600 border-emerald-200' },
+        { id: 5, name: '新访客', rule: '首次留言的普通访客', style: 'bg-amber-50 text-amber-700 border-amber-200' }
+      ],
+
+      // 附件库
+      media: [
+        { id: 401, name: 'architecture-diagram.png', type: 'image/png', size: '248 KB', date: '2026-12-06', url: 'https://placehold.co/600x400/f4f4f5/52525b?text=architecture.png' },
+        { id: 402, name: 'typography-grid-spec.jpg', type: 'image/jpeg', size: '412 KB', date: '2026-12-02', url: 'https://placehold.co/600x400/e4e4e7/3f3f46?text=typography.jpg' },
+        { id: 403, name: 'minimal-desk-setup.webp', type: 'image/webp', size: '186 KB', date: '2026-11-28', url: 'https://placehold.co/600x400/fafafa/71717a?text=desk-setup.webp' },
+        { id: 404, name: 'blog-schema-v2.sql', type: 'application/sql', size: '18 KB', date: '2026-11-18', url: 'https://mobai.blog/usr/uploads/2026/11/blog-schema-v2.sql' }
+      ],
+
+      // 外观主题列表 (主题与核心系统完全分离，仅读取主题各自声明的注册配置项)
+      themes: [
+        {
+          id: 'clarity-editorial',
+          name: 'Clarity Editorial',
+          version: '2.1.0',
+          author: '墨白设计实验室',
+          description: '经典单栏纯白阅读主题，专注于长文排版、文章目录大纲与优雅的脚注交互。',
+          previewText: 'Clarity · 单栏长文',
+          active: true,
+          options: [
+            { key: 'font_family', label: '正文字体偏好', type: 'select', value: 'sans', choices: [{ v: 'sans', l: '无衬线现代体 (Inter / 思源黑体)' }, { v: 'serif', l: '人文衬线体 (思源宋体)' }] },
+            { key: 'show_toc', label: '文章侧边自动生成目录 (TOC)', type: 'checkbox', value: true },
+            { key: 'footer_icp', label: '页脚版权与备案说明', type: 'text', value: '© 2026 墨白日志 · Powered by 墨白 CMS' }
+          ]
+        },
+        {
+          id: 'folio-docs',
+          name: 'Folio 知识库双栏',
+          version: '1.3.2',
+          author: 'Lin Studio',
+          description: '适合技术博主与数字花园的双栏知识库主题，左侧按分类树索引全站文章。',
+          previewText: 'Folio · 双栏知识库',
+          active: false,
+          options: [
+            { key: 'default_expand', label: '默认展开所有分类树', type: 'checkbox', value: true },
+            { key: 'accent_border', label: '分割线样式', type: 'select', value: 'hairline', choices: [{ v: 'hairline', l: '1px 极细实线' }, { v: 'dashed', l: '极简虚线' }] }
+          ]
+        },
+        {
+          id: 'mono-archive',
+          name: 'Mono 极简目录',
+          version: '1.0.8',
+          author: '独立开发者社区',
+          description: '极致克制的纯文字目录型主题，首页仅按年份列出文章标题与发布日期，零多余元素。',
+          previewText: 'Mono · 纯文字目录',
+          active: false,
+          options: [
+            { key: 'show_date', label: '标题右侧显示发布日期', type: 'checkbox', value: true }
+          ]
+        }
+      ],
+
+      // 插件列表 (独立扩展模块)
+      plugins: [
+        {
+          id: 'voice-comment',
+          name: 'DeepSeek AI 语音评论扩展',
+          version: '1.2.0',
+          author: 'Mobai Lab',
+          description: '为前台评论框增加语音输入智能转写能力，并支持文章正文 AI 语音朗读合成。',
+          enabled: true,
+          options: [
+            { key: 'api_endpoint', label: 'AI 语音接口地址', type: 'text', value: 'https://api.deepseek.com/v1/audio' },
+            { key: 'enable_tts', label: '在文章顶部显示“听全文”按钮', type: 'checkbox', value: true }
+          ]
+        },
+        {
+          id: 'seo-sitemap',
+          name: 'XML Sitemap 生成器',
+          version: '2.0.1',
+          author: 'Community',
+          description: '文章发布或更新时自动增量生成标准 /sitemap.xml 与 /feed/ RSS 订阅源。',
+          enabled: true,
+          options: [
+            { key: 'include_pages', label: '将独立页面纳入 Sitemap 索引', type: 'checkbox', value: true }
+          ]
+        },
+        {
+          id: 'smtp-notify',
+          name: '评论邮件通知',
+          version: '1.0.9',
+          author: 'Community',
+          description: '当文章收到新评论或访客评论被博主回复时，自动发送极简纯文本邮件提醒。',
+          enabled: false,
+          options: [
+            { key: 'smtp_host', label: 'SMTP 服务器地址', type: 'text', value: 'smtp.exmail.qq.com' },
+            { key: 'sender_email', label: '发件人邮箱', type: 'text', value: 'notify@mobai.blog' }
+          ]
+        }
+      ],
+
+      // 系统基础设置
+      settings: {
+        siteTitle: '墨白日志',
+        siteSubtitle: '专注于技术架构、极简设计与长期写作的独立博客',
+        siteUrl: 'https://mobai.blog',
+        postsPerPage: 10,
+        permalinkPattern: '/archives/{slug}.html',
+        requireNameEmail: true,
+        moderateFirstTime: true
+      }
+    };
+
+    // 侧边栏导航结构
+    const navGroups = [
+      {
+        title: '概览',
+        items: [
+          { id: 'dashboard', label: '控制台', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>` }
+        ]
+      },
+      {
+        title: '内容创作',
+        items: [
+          { id: 'posts', label: '所有文章', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>` },
+          { id: 'write', label: '撰写文章', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>` },
+          { id: 'pages', label: '独立页面', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>` },
+          { id: 'taxonomies', label: '分类与标签', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>` }
+        ]
+      },
+      {
+        title: '社区与资源',
+        items: [
+          { id: 'comments', label: '评论管理', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>` },
+          { id: 'media', label: '附件库', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>` }
+        ]
+      },
+      {
+        title: '外观与系统',
+        items: [
+          { id: 'themes', label: '外观', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>` },
+          { id: 'plugins', label: '插件管理', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>` },
+          { id: 'settings', label: '系统设置', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>` }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. 抽屉式导航与路由控制
+    // =========================================================================
+    function toggleMobileSidebar(forceClose = false) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+
+      if (forceClose || !isClosed) {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      } else {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+    }
+
+    function renderSidebar() {
+      const pendingCount = state.comments.filter(c => c.status === 'pending').length;
+      const container = document.getElementById('sidebar-nav');
+
+      container.innerHTML = navGroups.map(group => `
+        <div>
+          <div class="px-3 mb-1.5 text-[11px] font-medium text-zinc-400 tracking-wider">${group.title}</div>
+          <div class="space-y-1">
+            ${group.items.map(item => {
+              const active = state.activeRoute === item.id;
+              return `
+                <button type="button" onclick="navigateTo('${item.id}')" class="w-full h-9 flex items-center justify-between px-3 rounded-xl text-xs font-medium transition ${
+                  active
+                    ? 'bg-[#FAFAFA] text-zinc-900 border border-[#EAEAEA]'
+                    : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 border border-transparent'
+                }">
+                  <span class="flex items-center gap-2.5">
+                    <span class="${active ? 'text-zinc-900' : 'text-zinc-400'}">${item.icon}</span>
+                    <span>${item.label}</span>
+                  </span>
+                  ${item.id === 'comments' && pendingCount > 0
+                    ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 leading-none">${pendingCount}</span>`
+                    : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function navigateTo(route, postId = null) {
+      state.activeRoute = route;
+      if (route === 'write') {
+        state.editingPostId = postId;
+        state.mobileEditorTab = 'write';
+        state.mobilePropsDrawerOpen = false;
+      }
+
+      // 移动端选择菜单后自动关闭抽屉
+      toggleMobileSidebar(true);
+
+      renderSidebar();
+      renderHeaderAndView();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderHeaderAndView() {
+      const titleEl = document.getElementById('page-title');
+      const mobileTitleEl = document.getElementById('mobile-header-title');
+      const subEl = document.getElementById('page-subtitle');
+      const actionsEl = document.getElementById('top-actions');
+      const mobileContextEl = document.getElementById('mobile-context-bar');
+      const viewEl = document.getElementById('view-container');
+
+      const metaMap = {
+        dashboard: {
+          title: '控制台',
+          sub: '站点运行概览与草稿便签',
+          desktopActions: `<button type="button" onclick="navigateTo('write')" class="h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">+ 撰写文章</button>`,
+          mobileActions: ''
+        },
+        posts: {
+          title: '所有文章',
+          sub: `共 ${state.posts.length} 篇文章`,
+          desktopActions: `<button type="button" onclick="navigateTo('write')" class="h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">+ 撰写文章</button>`,
+          mobileActions: ''
+        },
+        write: {
+          title: state.editingPostId ? '编辑文章' : '撰写文章',
+          sub: 'Markdown 与自定义字段编辑器',
+          desktopActions: `<button type="button" onclick="navigateTo('posts')" class="h-9 px-3.5 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-600 transition">返回列表</button>`,
+          mobileActions: `
+            <button type="button" onclick="navigateTo('posts')" class="h-8 px-2.5 rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] text-xs text-zinc-600 inline-flex items-center gap-1">
+              <span>← 返回</span>
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="toggleMobilePropsDrawer()" class="h-8 px-2.5 rounded-lg border border-[#EAEAEA] bg-white text-xs font-medium text-zinc-800 inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+                <span>属性设置</span>
+              </button>
+              <button type="button" onclick="submitPostForm()" class="h-8 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium">
+                ${state.editingPostId ? '更新' : '发布'}
+              </button>
+            </div>
+          `
+        },
+        pages: {
+          title: '独立页面',
+          sub: '单页内容与主题模板映射',
+          desktopActions: `<button type="button" onclick="openPageModal()" class="h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">+ 新建页面</button>`,
+          mobileActions: `
+            <span class="text-xs text-zinc-500">共 ${state.pages.length} 个独立单页</span>
+            <button type="button" onclick="openPageModal()" class="h-8 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium">+ 新建页面</button>
+          `
+        },
+        taxonomies: {
+          title: '分类与标签',
+          sub: '文章分类目录与标签聚合',
+          desktopActions: '',
+          mobileActions: ''
+        },
+        comments: {
+          title: '评论管理',
+          sub: '访客评论审核与用户头衔规则',
+          desktopActions: '',
+          mobileActions: ''
+        },
+        media: {
+          title: '附件库',
+          sub: `已托管 ${state.media.length} 个媒体资源`,
+          desktopActions: `<button type="button" onclick="simulateUploadMedia()" class="h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">+ 上传附件</button>`,
+          mobileActions: `
+            <span class="text-xs text-zinc-500">已托管 ${state.media.length} 个文件</span>
+            <button type="button" onclick="simulateUploadMedia()" class="h-8 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium">+ 上传附件</button>
+          `
+        },
+        themes: {
+          title: '外观',
+          sub: '前端主题切换与独立配置（与核心系统解耦）',
+          desktopActions: `<button type="button" onclick="showToast('已打开本地主题包上传选择器 (.zip)')" class="h-9 px-3.5 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 transition">安装新主题</button>`,
+          mobileActions: `
+            <span class="text-xs text-zinc-500">已安装 ${state.themes.length} 套主题</span>
+            <button type="button" onclick="showToast('已打开本地主题包上传选择器 (.zip)')" class="h-8 px-3 rounded-lg border border-[#EAEAEA] bg-white text-xs font-medium text-zinc-700">安装新主题</button>
+          `
+        },
+        plugins: {
+          title: '插件管理',
+          sub: '按需启停模块化功能扩展',
+          desktopActions: '',
+          mobileActions: ''
+        },
+        settings: {
+          title: '系统设置',
+          sub: '站点基础参数与评论审核规则',
+          desktopActions: '',
+          mobileActions: ''
+        }
+      };
+
+      const info = metaMap[state.activeRoute] || metaMap.dashboard;
+      titleEl.textContent = info.title;
+      mobileTitleEl.textContent = info.title;
+      subEl.textContent = info.sub;
+      actionsEl.innerHTML = info.desktopActions;
+      mobileContextEl.innerHTML = info.mobileActions;
+
+      switch (state.activeRoute) {
+        case 'dashboard': viewEl.innerHTML = renderDashboardView(); break;
+        case 'posts': viewEl.innerHTML = renderPostsView(); break;
+        case 'write':
+          viewEl.innerHTML = renderWriteView();
+          if (state.editorSplitPreview || state.mobileEditorTab === 'preview') refreshEditorPreview();
+          break;
+        case 'pages': viewEl.innerHTML = renderPagesView(); break;
+        case 'taxonomies': viewEl.innerHTML = renderTaxonomiesView(); break;
+        case 'comments': viewEl.innerHTML = renderCommentsView(); break;
+        case 'media': viewEl.innerHTML = renderMediaView(); break;
+        case 'themes': viewEl.innerHTML = renderThemesView(); break;
+        case 'plugins': viewEl.innerHTML = renderPluginsView(); break;
+        case 'settings': viewEl.innerHTML = renderSettingsView(); break;
+      }
+    }
+
+    // =========================================================================
+    // 3. 各模块视图渲染 (全端响应式自适应)
+    // =========================================================================
+
+    // 3.1 控制台 (Dashboard)
+    function renderDashboardView() {
+      const pubCount = state.posts.filter(p => p.status === 'published').length;
+      const draftCount = state.posts.filter(p => p.status === 'draft').length;
+      const pendingComments = state.comments.filter(c => c.status === 'pending');
+      const totalViews = state.posts.reduce((sum, p) => sum + (p.views || 0), 0);
+
+      return `
+        <div class="space-y-6">
+          <!-- 2x2 移动端自适应统计卡片 -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div onclick="navigateTo('posts')" class="cursor-pointer bg-white p-4 sm:p-5 rounded-2xl border border-[#EAEAEA] hover:border-zinc-300 transition">
+              <div class="text-xs text-zinc-400">已发布文章</div>
+              <div class="mt-2 flex items-baseline justify-between gap-1">
+                <span class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900">${pubCount}</span>
+                <span class="text-[11px] text-zinc-400 truncate">${draftCount} 篇草稿</span>
+              </div>
+            </div>
+
+            <div onclick="navigateTo('comments')" class="cursor-pointer bg-white p-4 sm:p-5 rounded-2xl border border-[#EAEAEA] hover:border-zinc-300 transition">
+              <div class="text-xs text-zinc-400">待审评论</div>
+              <div class="mt-2 flex items-baseline justify-between gap-1">
+                <span class="text-xl sm:text-2xl font-semibold tracking-tight ${pendingComments.length > 0 ? 'text-amber-600' : 'text-zinc-900'}">${pendingComments.length}</span>
+                <span class="text-[11px] text-zinc-400 truncate">共 ${state.comments.length} 条</span>
+              </div>
+            </div>
+
+            <div onclick="navigateTo('pages')" class="cursor-pointer bg-white p-4 sm:p-5 rounded-2xl border border-[#EAEAEA] hover:border-zinc-300 transition">
+              <div class="text-xs text-zinc-400">独立页面</div>
+              <div class="mt-2 flex items-baseline justify-between gap-1">
+                <span class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900">${state.pages.length}</span>
+                <span class="text-[11px] text-zinc-400 truncate">单页模板</span>
+              </div>
+            </div>
+
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EAEAEA]">
+              <div class="text-xs text-zinc-400">全站访客</div>
+              <div class="mt-2 flex items-baseline justify-between gap-1">
+                <span class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900">${totalViews.toLocaleString()}</span>
+                <span class="text-[11px] text-emerald-600 truncate">+12.4%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 中部双栏：快速草稿便签 & 最新待审评论 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+            <!-- 快速草稿便签 -->
+            <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-[#EAEAEA] flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-xs font-semibold text-zinc-900">快速草稿</h2>
+                  <span class="text-[11px] text-zinc-400">保存进入草稿箱</span>
+                </div>
+                <input id="quick-draft-title" type="text" placeholder="拟定文章标题..." class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:border-zinc-400" />
+                <textarea id="quick-draft-body" rows="4" placeholder="记录文章灵感、大纲或参考资料片段..." class="w-full p-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs leading-relaxed text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:border-zinc-400 resize-none"></textarea>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <select id="quick-draft-cat" class="h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-600 focus:outline-none max-w-[140px]">
+                  ${state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+                <button type="button" onclick="saveQuickDraft()" class="h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition shrink-0">存入草稿箱</button>
+              </div>
+            </div>
+
+            <!-- 最新待审评论 -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden flex flex-col">
+              <div class="px-5 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
+                <h2 class="text-xs font-semibold text-zinc-900">最新待审评论</h2>
+                <button type="button" onclick="navigateTo('comments')" class="text-xs text-zinc-400 hover:text-zinc-900">全部评论 →</button>
+              </div>
+              <div class="divide-y divide-[#F1F5F9] flex-1">
+                ${state.comments.filter(c => c.status !== 'spam').slice(0, 3).map(c => `
+                  <div class="p-4 sm:px-5 hover:bg-[#FAFAFA]/70 transition space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                        <span class="text-xs font-medium text-zinc-900">${escapeHtml(c.nickname)}</span>
+                        ${renderBadgePill(c.badge)}
+                      </div>
+                      <span class="text-[11px] font-mono text-zinc-400 shrink-0">${c.date.slice(5)}</span>
+                    </div>
+                    <p class="text-xs text-zinc-600 leading-relaxed line-clamp-2">${escapeHtml(c.content)}</p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
+                      <span class="text-zinc-400 truncate max-w-[200px] sm:max-w-[260px]">《${escapeHtml(c.postTitle)}》</span>
+                      <div class="flex items-center gap-3 shrink-0">
+                        ${c.status === 'pending'
+                          ? `<button type="button" onclick="approveComment(${c.id})" class="h-7 px-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-medium">批准</button>`
+                          : `<span class="text-zinc-400">已公开</span>`}
+                        <button type="button" onclick="openReplyModal(${c.id})" class="h-7 px-2 rounded-lg text-zinc-600 hover:bg-zinc-100">回复</button>
+                        <button type="button" onclick="markSpamComment(${c.id})" class="h-7 px-2 rounded-lg text-zinc-400 hover:text-rose-600">驳回</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- 近期文章动态 -->
+          <div class="bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
+              <h2 class="text-xs font-semibold text-zinc-900">近期文章动态</h2>
+              <button type="button" onclick="navigateTo('posts')" class="text-xs text-zinc-400 hover:text-zinc-900">所有文章 →</button>
+            </div>
+            <div class="divide-y divide-[#F1F5F9]">
+              ${state.posts.slice(0, 4).map(p => {
+                const cat = state.categories.find(c => c.id === p.categoryId);
+                return `
+                  <div class="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#FAFAFA]/70 transition">
+                    <div class="min-w-0 flex items-center gap-2">
+                      ${p.pinned ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-900 text-white shrink-0">置顶</span>` : ''}
+                      ${renderPostStatusBadge(p.status)}
+                      <button type="button" onclick="navigateTo('write', ${p.id})" class="text-xs font-medium text-zinc-900 hover:underline truncate text-left">${escapeHtml(p.title)}</button>
+                    </div>
+                    <div class="flex items-center gap-3 text-[11px] text-zinc-400 shrink-0 pl-0.5 sm:pl-0">
+                      <span>${cat ? escapeHtml(cat.name) : '未分类'}</span>
+                      <span>·</span>
+                      <span class="font-mono">${p.date.slice(0, 10)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 3.2 所有文章 (桌面端数据表格 + 移动端 <768px 堆叠卡片列表)
+    function renderPostsView() {
+      const filtered = state.posts.filter(p => {
+        if (state.postStatusFilter === 'published' && p.status !== 'published') return false;
+        if (state.postStatusFilter === 'draft' && p.status !== 'draft') return false;
+        if (state.postCategoryFilter !== 'all' && p.categoryId !== Number(state.postCategoryFilter)) return false;
+        if (state.postSearch.trim()) {
+          const q = state.postSearch.toLowerCase();
+          const hay = `${p.title} ${p.slug} ${p.tags.join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const statusTabs = [
+        { id: 'all', label: '全部' },
+        { id: 'published', label: '已发布' },
+        { id: 'draft', label: '草稿' }
+      ];
+
+      return `
+        <div class="space-y-4">
+          <!-- 响应式筛选与搜索工具栏 (杜绝横向溢出) -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex p-1 rounded-xl bg-white border border-[#EAEAEA]">
+                ${statusTabs.map(t => `
+                  <button type="button" onclick="setPostStatusFilter('${t.id}')" class="h-7 px-3 rounded-lg text-xs font-medium transition ${
+                    state.postStatusFilter === t.id ? 'bg-zinc-900 text-white' : 'text-zinc-500 hover:text-zinc-900'
+                  }">${t.label}</button>
+                `).join('')}
+              </div>
+
+              <select onchange="setPostCategoryFilter(this.value)" class="h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-700 focus:outline-none">
+                <option value="all" ${state.postCategoryFilter === 'all' ? 'selected' : ''}>全部分类</option>
+                ${state.categories.map(c => `<option value="${c.id}" ${Number(state.postCategoryFilter) === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+              </select>
+
+              ${state.selectedPostIds.length > 0 ? `
+                <button type="button" onclick="bulkDeletePosts()" class="h-9 px-3.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-medium">删除已选 (${state.selectedPostIds.length})</button>
+              ` : ''}
+            </div>
+
+            <div class="relative w-full md:w-64">
+              <input type="text" value="${escapeHtml(state.postSearch)}" oninput="setPostSearch(this.value)" placeholder="搜索标题、Slug 或标签..." class="w-full h-9 pl-8 pr-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" />
+              <svg class="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+          </div>
+
+          <!-- 桌面端 (>=768px) 数据表格视图 -->
+          <div class="hidden md:block bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[#EAEAEA] bg-[#FAFAFA] text-[11px] font-medium text-zinc-500">
+                  <th class="py-3 pl-5 pr-2 w-8">
+                    <input type="checkbox" onchange="toggleSelectAllPosts(this.checked)" ${filtered.length > 0 && filtered.every(p => state.selectedPostIds.includes(p.id)) ? 'checked' : ''} class="w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-0" />
+                  </th>
+                  <th class="py-3 px-3">文章标题</th>
+                  <th class="py-3 px-3">分类</th>
+                  <th class="py-3 px-3">状态</th>
+                  <th class="py-3 px-3">置顶</th>
+                  <th class="py-3 px-3">发布时间</th>
+                  <th class="py-3 pl-3 pr-5 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#F1F5F9] text-xs">
+                ${filtered.length === 0 ? `
+                  <tr><td colspan="7" class="py-12 text-center text-zinc-400">未找到匹配的文章</td></tr>
+                ` : filtered.map(p => {
+                  const cat = state.categories.find(c => c.id === p.categoryId);
+                  const checked = state.selectedPostIds.includes(p.id);
+                  return `
+                    <tr class="hover:bg-[#FAFAFA]/70 transition">
+                      <td class="py-3.5 pl-5 pr-2">
+                        <input type="checkbox" onchange="toggleSelectPost(${p.id})" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-0" />
+                      </td>
+                      <td class="py-3.5 px-3 max-w-md">
+                        <button type="button" onclick="navigateTo('write', ${p.id})" class="font-medium text-zinc-900 hover:underline text-left line-clamp-1">${escapeHtml(p.title)}</button>
+                        <div class="flex items-center gap-2 mt-1 text-[11px] text-zinc-400">
+                          <span class="font-mono">/${escapeHtml(p.slug)}</span>
+                          ${p.tags.map(t => `<span class="px-1.5 py-0.2 rounded bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-500">#${escapeHtml(t)}</span>`).join('')}
+                        </div>
+                      </td>
+                      <td class="py-3.5 px-3 text-zinc-600 whitespace-nowrap">${cat ? escapeHtml(cat.name) : '未分类'}</td>
+                      <td class="py-3.5 px-3 whitespace-nowrap">${renderPostStatusBadge(p.status)}</td>
+                      <td class="py-3.5 px-3 whitespace-nowrap">
+                        <button type="button" onclick="togglePinPost(${p.id})" class="w-9 h-5 rounded-full p-0.5 transition ${p.pinned ? 'bg-zinc-900' : 'bg-zinc-200'}" aria-label="切换置顶">
+                          <span class="block w-4 h-4 rounded-full bg-white transition-transform ${p.pinned ? 'translate-x-4' : 'translate-x-0'}"></span>
+                        </button>
+                      </td>
+                      <td class="py-3.5 px-3 font-mono text-[11px] text-zinc-400 whitespace-nowrap">${p.date}</td>
+                      <td class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap space-x-3">
+                        <button type="button" onclick="navigateTo('write', ${p.id})" class="text-zinc-700 hover:text-zinc-900 font-medium">编辑</button>
+                        <button type="button" onclick="deletePost(${p.id})" class="text-zinc-400 hover:text-rose-600">删除</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 移动端 (<768px) 高可读性堆叠卡片列表 -->
+          <div class="md:hidden space-y-3">
+            ${filtered.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-[#EAEAEA] py-12 text-center text-xs text-zinc-400">未找到匹配的文章</div>
+            ` : filtered.map(p => {
+              const cat = state.categories.find(c => c.id === p.categoryId);
+              const checked = state.selectedPostIds.includes(p.id);
+              return `
+                <div class="bg-white p-4 rounded-2xl border ${checked ? 'border-zinc-900' : 'border-[#EAEAEA]'} space-y-3">
+                  <div class="flex items-start gap-3">
+                    <input type="checkbox" onchange="toggleSelectPost(${p.id})" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-0 shrink-0" />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
+                        ${p.pinned ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-900 text-white">置顶</span>` : ''}
+                        ${renderPostStatusBadge(p.status)}
+                        <span class="text-[11px] text-zinc-400">${cat ? escapeHtml(cat.name) : '未分类'}</span>
+                      </div>
+                      <button type="button" onclick="navigateTo('write', ${p.id})" class="text-sm font-semibold text-zinc-900 leading-snug text-left block w-full">
+                        ${escapeHtml(p.title)}
+                      </button>
+                      <div class="mt-1.5 text-[11px] font-mono text-zinc-400 truncate">/${escapeHtml(p.slug)} · ${p.date.slice(0, 10)}</div>
+                    </div>
+                  </div>
+
+                  <div class="pt-2.5 border-t border-[#F1F5F9] flex items-center justify-between">
+                    <label class="inline-flex items-center gap-2 text-xs text-zinc-600">
+                      <button type="button" onclick="togglePinPost(${p.id})" class="w-9 h-5 rounded-full p-0.5 transition ${p.pinned ? 'bg-zinc-900' : 'bg-zinc-200'}">
+                        <span class="block w-4 h-4 rounded-full bg-white transition-transform ${p.pinned ? 'translate-x-4' : 'translate-x-0'}"></span>
+                      </button>
+                      <span>置顶</span>
+                    </label>
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="navigateTo('write', ${p.id})" class="h-8 px-3 rounded-lg bg-[#FAFAFA] border border-[#EAEAEA] text-xs font-medium text-zinc-800">编辑</button>
+                      <button type="button" onclick="deletePost(${p.id})" class="h-8 px-2.5 rounded-lg text-xs text-zinc-400 hover:text-rose-600">删除</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 3.3 撰写文章 (桌面端双栏 + 移动端“撰写/预览”切换 + 移动端属性底部抽屉)
+    function renderWriteView() {
+      const post = state.editingPostId ? state.posts.find(p => p.id === state.editingPostId) : null;
+      const fields = post && post.customFields.length > 0 ? post.customFields : [{ key: '', value: '' }];
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- 左侧主编辑区 (桌面端占 8 列，移动端占满 100% 宽度) -->
+          <div class="lg:col-span-8 space-y-4 sm:space-y-5">
+            <!-- 标题与固定链接 Slug -->
+            <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#EAEAEA] space-y-3">
+              <input id="editor-title" type="text" value="${post ? escapeHtml(post.title) : ''}" oninput="autoGenerateSlug(this.value)" placeholder="在此输入文章标题..." class="w-full text-base sm:text-xl font-semibold text-zinc-900 placeholder:text-zinc-300 border-none focus:outline-none p-0" />
+              <div class="flex items-center gap-1.5 pt-2.5 border-t border-[#F1F5F9] text-xs text-zinc-400">
+                <span class="shrink-0 font-mono text-[11px]">/archives/</span>
+                <input id="editor-slug" type="text" value="${post ? escapeHtml(post.slug) : ''}" placeholder="post-url-slug" class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[#FAFAFA] border border-[#EAEAEA] font-mono text-zinc-700 focus:outline-none focus:border-zinc-400" />
+                <span class="shrink-0 font-mono text-[11px]">.html</span>
+              </div>
+            </div>
+
+            <!-- Markdown 编辑器容器 -->
+            <div class="bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden">
+              <!-- 工具栏：移动端支持横向顺滑滚动，零挤压 -->
+              <div class="px-3 sm:px-4 py-2 bg-[#FAFAFA] border-b border-[#EAEAEA] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+                  <button type="button" onclick="insertMd('**加粗**')" class="h-8 px-2.5 rounded-lg hover:bg-white text-xs font-semibold text-zinc-700 shrink-0">B</button>
+                  <button type="button" onclick="insertMd('*斜体*')" class="h-8 px-2.5 rounded-lg hover:bg-white text-xs italic text-zinc-700 shrink-0">I</button>
+                  <button type="button" onclick="insertMd('### 小标题\n')" class="h-8 px-2.5 rounded-lg hover:bg-white text-xs font-mono text-zinc-700 shrink-0">H3</button>
+                  <button type="button" onclick="insertMd('> 引用段落\n')" class="h-8 px-2.5 rounded-lg hover:bg-white text-xs text-zinc-700 shrink-0">引用</button>
+                  <button type="button" onclick="insertMd('\`\`\`js\n// 代码块\n\`\`\`\n')" class="h-8 px-2.5 rounded-lg hover:bg-white text-xs font-mono text-zinc-700 shrink-0">代码</button>
+                  <button type="button" onclick="insertMd('[链接名称](https://)')" class="h-8 px-2.5 rounded-lg hover:bg-white text-xs text-zinc-700 shrink-0">链接</button>
+                </div>
+
+                <!-- 桌面端：分栏预览按钮 -->
+                <button type="button" onclick="toggleEditorPreview()" class="hidden md:inline-flex h-8 px-3 rounded-lg bg-white border border-[#EAEAEA] text-xs font-medium text-zinc-700 hover:text-zinc-900 items-center shrink-0">
+                  ${state.editorSplitPreview ? '关闭分栏' : '分栏预览'}
+                </button>
+
+                <!-- 移动端 (<768px)：撰写 / 预览 专属切换标签 -->
+                <div class="md:hidden inline-flex p-0.5 rounded-lg bg-zinc-200/70 shrink-0">
+                  <button type="button" onclick="switchMobileEditorTab('write')" class="h-7 px-2.5 rounded-md text-[11px] font-medium transition ${state.mobileEditorTab === 'write' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-600'}">撰写</button>
+                  <button type="button" onclick="switchMobileEditorTab('preview')" class="h-7 px-2.5 rounded-md text-[11px] font-medium transition ${state.mobileEditorTab === 'preview' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-600'}">预览</button>
+                </div>
+              </div>
+
+              <!-- 编辑区与预览区 -->
+              <div class="grid grid-cols-1 ${state.editorSplitPreview ? 'md:grid-cols-2 md:divide-x md:divide-[#EAEAEA]' : ''}">
+                <textarea id="editor-body" oninput="refreshEditorPreview()" rows="15" placeholder="使用 Markdown 开始撰写正文..." class="${state.mobileEditorTab === 'preview' ? 'hidden md:block' : 'block'} w-full p-4 sm:p-5 text-sm leading-relaxed text-zinc-800 placeholder:text-zinc-300 focus:outline-none resize-y">${post ? escapeHtml(post.content) : ''}</textarea>
+                <div id="editor-preview-box" class="${state.mobileEditorTab === 'preview' ? 'block' : (state.editorSplitPreview ? 'hidden md:block' : 'hidden')} p-4 sm:p-5 bg-[#FAFAFA]/40 text-sm leading-relaxed text-zinc-700 overflow-y-auto min-h-[340px] max-h-[480px]"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧发布属性与自定义字段面板 (桌面端常驻右侧 4 列 / 移动端为底部抽屉) -->
+          <div id="editor-props-wrapper" class="${state.mobilePropsDrawerOpen ? 'fixed inset-0 z-50 flex flex-col justify-end lg:static lg:block' : 'hidden lg:block'} lg:col-span-4">
+            <!-- 移动端抽屉遮罩 -->
+            <div onclick="toggleMobilePropsDrawer()" class="fixed inset-0 bg-zinc-900/30 backdrop-blur-[1px] lg:hidden"></div>
+
+            <!-- 属性面板主体 -->
+            <div class="relative z-10 bg-white lg:bg-transparent rounded-t-3xl lg:rounded-none max-h-[85vh] lg:max-h-none overflow-y-auto p-5 lg:p-0 space-y-5 pb-safe shadow-2xl lg:shadow-none">
+              <!-- 移动端抽屉顶部拖拽指示与关闭栏 -->
+              <div class="lg:hidden flex items-center justify-between pb-3 border-b border-[#EAEAEA]">
+                <span class="text-sm font-semibold text-zinc-900">文章属性与自定义字段</span>
+                <button type="button" onclick="toggleMobilePropsDrawer()" class="h-8 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium">完成</button>
+              </div>
+
+              <!-- 发布属性卡片 -->
+              <div class="bg-white p-0 lg:p-5 lg:rounded-2xl lg:border lg:border-[#EAEAEA] space-y-4 text-xs">
+                <h3 class="hidden lg:block font-semibold text-zinc-900 pb-2 border-b border-[#F1F5F9]">发布选项</h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+                  <div>
+                    <label class="block text-zinc-500 mb-1.5">文章状态</label>
+                    <select id="editor-status" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none">
+                      <option value="published" ${!post || post.status === 'published' ? 'selected' : ''}>公开 (Published)</option>
+                      <option value="draft" ${post && post.status === 'draft' ? 'selected' : ''}>草稿 (Draft)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-zinc-500 mb-1.5">所属分类</label>
+                    <select id="editor-category" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none">
+                      ${state.categories.map(c => `<option value="${c.id}" ${post && post.categoryId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-zinc-500 mb-1.5">标签 (英文逗号分隔)</label>
+                  <input id="editor-tags" type="text" value="${post ? escapeHtml(post.tags.join(', ')) : ''}" placeholder="架构设计, PHP, 随笔" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none" />
+                </div>
+
+                <div class="flex items-center justify-between py-1">
+                  <span class="text-zinc-700 font-medium">设为置顶文章 (Sticky)</span>
+                  <input id="editor-pinned" type="checkbox" ${post && post.pinned ? 'checked' : ''} class="w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-0" />
+                </div>
+
+                <div class="pt-3 border-t border-[#F1F5F9] flex items-center gap-2">
+                  <button type="button" onclick="submitPostForm('draft')" class="flex-1 h-9 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 font-medium text-zinc-700 transition">存草稿</button>
+                  <button type="button" onclick="submitPostForm()" class="flex-1 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 font-medium text-white transition">${post ? '更新文章' : '发布文章'}</button>
+                </div>
+              </div>
+
+              <!-- 自定义字段 (Custom Fields — 系统核心键值元数据) -->
+              <div class="bg-white p-0 lg:p-5 lg:rounded-2xl lg:border lg:border-[#EAEAEA] space-y-3 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-semibold text-zinc-900">自定义字段 (Custom Fields)</h3>
+                    <p class="text-[11px] text-zinc-400 mt-0.5">供前端主题读取的键值元数据</p>
+                  </div>
+                  <button type="button" onclick="addCustomFieldRow()" class="h-8 px-2.5 rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] hover:bg-white text-xs text-zinc-700 shrink-0">+ 新增</button>
+                </div>
+                <div id="custom-fields-list" class="space-y-2">
+                  ${fields.map(f => renderCustomFieldRowHtml(f.key, f.value)).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 3.4 独立页面 (桌面端表格 + 移动端堆叠卡片)
+    function renderPagesView() {
+      const sorted = [...state.pages].sort((a, b) => a.order - b.order);
+      return `
+        <div class="space-y-4">
+          <!-- 桌面端表格 -->
+          <div class="hidden md:block bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[#EAEAEA] bg-[#FAFAFA] text-[11px] font-medium text-zinc-500">
+                  <th class="py-3 px-5">排序</th>
+                  <th class="py-3 px-4">页面标题</th>
+                  <th class="py-3 px-4">固定路径</th>
+                  <th class="py-3 px-4">主题模板文件</th>
+                  <th class="py-3 px-4">导航显示</th>
+                  <th class="py-3 px-5 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#F1F5F9] text-xs">
+                ${sorted.map(pg => `
+                  <tr class="hover:bg-[#FAFAFA]/70 transition">
+                    <td class="py-3.5 px-5 font-mono text-zinc-400">#${pg.order}</td>
+                    <td class="py-3.5 px-4 font-medium text-zinc-900">${escapeHtml(pg.title)}</td>
+                    <td class="py-3.5 px-4 font-mono text-zinc-500">/${escapeHtml(pg.slug)}.html</td>
+                    <td class="py-3.5 px-4 font-mono text-[11px] text-zinc-600">${escapeHtml(pg.template)}</td>
+                    <td class="py-3.5 px-4">
+                      <span class="px-2 py-0.5 rounded-full text-[11px] ${pg.visible ? 'bg-emerald-50 text-emerald-700' : 'bg-zinc-100 text-zinc-500'}">
+                        ${pg.visible ? '显示中' : '已隐藏'}
+                      </span>
+                    </td>
+                    <td class="py-3.5 px-5 text-right space-x-3">
+                      <button type="button" onclick="openPageModal(${pg.id})" class="text-zinc-700 hover:text-zinc-900 font-medium">编辑</button>
+                      <button type="button" onclick="deletePage(${pg.id})" class="text-zinc-400 hover:text-rose-600">删除</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 移动端卡片 -->
+          <div class="md:hidden space-y-3">
+            ${sorted.map(pg => `
+              <div class="bg-white p-4 rounded-2xl border border-[#EAEAEA] space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-mono text-zinc-400">#${pg.order}</span>
+                      <span class="text-sm font-semibold text-zinc-900">${escapeHtml(pg.title)}</span>
+                    </div>
+                    <div class="text-[11px] font-mono text-zinc-500 mt-1">/${escapeHtml(pg.slug)}.html · ${escapeHtml(pg.template)}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] shrink-0 ${pg.visible ? 'bg-emerald-50 text-emerald-700' : 'bg-zinc-100 text-zinc-500'}">
+                    ${pg.visible ? '显示中' : '已隐藏'}
+                  </span>
+                </div>
+                <div class="pt-2.5 border-t border-[#F1F5F9] flex justify-end gap-2">
+                  <button type="button" onclick="openPageModal(${pg.id})" class="h-8 px-3 rounded-lg bg-[#FAFAFA] border border-[#EAEAEA] text-xs font-medium text-zinc-800">编辑</button>
+                  <button type="button" onclick="deletePage(${pg.id})" class="h-8 px-2.5 rounded-lg text-xs text-zinc-400 hover:text-rose-600">删除</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 3.5 分类与标签
+    function renderTaxonomiesView() {
+      const tags = getAllUniqueTags();
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-white rounded-2xl border border-[#EAEAEA] overflow-hidden">
+              <div class="px-5 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
+                <h2 class="text-xs font-semibold text-zinc-900">文章分类目录</h2>
+                <span class="text-[11px] text-zinc-400">${state.categories.length} 个分类</span>
+              </div>
+              <div class="divide-y divide-[#F1F5F9]">
+                ${state.categories.map(c => {
+                  const realCount = state.posts.filter(p => p.categoryId === c.id).length;
+                  return `
+                    <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAFAFA]/70">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-semibold text-zinc-900">${escapeHtml(c.name)}</span>
+                          <span class="text-[11px] font-mono text-zinc-400">/${escapeHtml(c.slug)}</span>
+                        </div>
+                        <div class="text-[11px] text-zinc-500 mt-0.5 truncate">${escapeHtml(c.description || '暂无描述')}</div>
+                      </div>
+                      <div class="flex items-center gap-3 shrink-0">
+                        <span class="px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-mono">${realCount} 篇</span>
+                        <button type="button" onclick="deleteCategory(${c.id})" class="h-8 px-2 text-xs text-zinc-400 hover:text-rose-600">删除</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 新建分类 -->
+            <div class="bg-white p-5 rounded-2xl border border-[#EAEAEA] space-y-3 text-xs">
+              <h3 class="font-semibold text-zinc-900">新建分类</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="new-cat-name" type="text" placeholder="分类名称 (如: 读书笔记)" class="h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] focus:outline-none focus:bg-white" />
+                <input id="new-cat-slug" type="text" placeholder="缩略名 (如: reading)" class="h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] font-mono focus:outline-none focus:bg-white" />
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="new-cat-desc" type="text" placeholder="分类描述 (可选)" class="flex-1 h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] focus:outline-none focus:bg-white" />
+                <button type="button" onclick="addCategory()" class="h-9 px-4 rounded-xl bg-zinc-900 text-white font-medium hover:bg-zinc-800 shrink-0">添加分类</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧：全站标签聚合 -->
+          <div class="lg:col-span-5">
+            <div class="bg-white p-5 rounded-2xl border border-[#EAEAEA] space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xs font-semibold text-zinc-900">全站标签云</h2>
+                <span class="text-[11px] text-zinc-400">${tags.length} 个标签</span>
+              </div>
+              <p class="text-xs text-zinc-500 leading-relaxed">标签在撰写文章时自动建立索引关联，点击任意标签可快速检索对应文章。</p>
+              <div class="flex flex-wrap gap-2">
+                ${tags.map(t => `
+                  <button type="button" onclick="filterByTag('${escapeHtml(t.name)}')" class="h-8 inline-flex items-center gap-1.5 px-3 rounded-xl bg-[#FAFAFA] hover:bg-zinc-100 border border-[#EAEAEA] text-xs text-zinc-700 transition">
+                    <span>#${escapeHtml(t.name)}</span>
+                    <span class="text-[10px] font-mono text-zinc-400">${t.count}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 3.6 评论管理与用户头衔
+    function renderCommentsView() {
+      const filtered = state.comments.filter(c => {
+        if (state.commentFilter === 'all') return true;
+        return c.status === state.commentFilter;
+      });
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="inline-flex p-1 rounded-xl bg-white border border-[#EAEAEA] max-w-full overflow-x-auto no-scrollbar">
+              <button type="button" onclick="setCommentFilter('all')" class="h-7 px-3 rounded-lg text-xs font-medium shrink-0 ${state.commentFilter === 'all' ? 'bg-zinc-900 text-white' : 'text-zinc-500'}">全部 (${state.comments.length})</button>
+              <button type="button" onclick="setCommentFilter('pending')" class="h-7 px-3 rounded-lg text-xs font-medium shrink-0 ${state.commentFilter === 'pending' ? 'bg-zinc-900 text-white' : 'text-zinc-500'}">待审 (${state.comments.filter(c => c.status === 'pending').length})</button>
+              <button type="button" onclick="setCommentFilter('approved')" class="h-7 px-3 rounded-lg text-xs font-medium shrink-0 ${state.commentFilter === 'approved' ? 'bg-zinc-900 text-white' : 'text-zinc-500'}">已批准</button>
+              <button type="button" onclick="setCommentFilter('spam')" class="h-7 px-3 rounded-lg text-xs font-medium shrink-0 ${state.commentFilter === 'spam' ? 'bg-zinc-900 text-white' : 'text-zinc-500'}">垃圾评论</button>
+            </div>
+
+            <div class="space-y-3">
+              ${filtered.map(c => `
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EAEAEA] space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-8 h-8 rounded-full bg-[#FAFAFA] border border-[#EAEAEA] flex items-center justify-center text-xs font-semibold text-zinc-700 shrink-0">
+                        ${escapeHtml(c.nickname.slice(0, 1))}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-xs font-semibold text-zinc-900">${escapeHtml(c.nickname)}</span>
+                          ${renderBadgePill(c.badge)}
+                        </div>
+                        <div class="text-[11px] text-zinc-400 mt-0.5 truncate">
+                          <span class="font-mono">${escapeHtml(c.email)}</span> · ${c.date}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="shrink-0">${renderCommentStatusBadge(c.status)}</div>
+                  </div>
+
+                  <p class="text-xs sm:text-sm text-zinc-700 leading-relaxed break-words">${escapeHtml(c.content)}</p>
+
+                  ${c.reply ? `
+                    <div class="p-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-600 leading-relaxed">
+                      <span class="font-medium text-zinc-900">博主回复：</span>${escapeHtml(c.reply)}
+                    </div>
+                  ` : ''}
+
+                  <div class="pt-2 border-t border-[#F1F5F9] flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="text-[11px] text-zinc-400 truncate max-w-[200px] sm:max-w-[280px]">评于《${escapeHtml(c.postTitle)}》</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                      ${c.status !== 'approved' ? `<button type="button" onclick="approveComment(${c.id})" class="h-8 px-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-medium">批准</button>` : ''}
+                      <button type="button" onclick="openReplyModal(${c.id})" class="h-8 px-2.5 rounded-lg bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-700">回复</button>
+                      <button type="button" onclick="deleteComment(${c.id})" class="h-8 px-2 rounded-lg text-zinc-400 hover:text-rose-600">删除</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 右侧：用户头衔规则配置与预览 -->
+          <div class="lg:col-span-4">
+            <div class="bg-white p-5 rounded-2xl border border-[#EAEAEA] space-y-4">
+              <div>
+                <h3 class="text-xs font-semibold text-zinc-900">用户头衔 (User Titles)</h3>
+                <p class="text-[11px] text-zinc-400 mt-1">基于访客邮箱自动匹配柔和马卡龙色头衔徽章。</p>
+              </div>
+              <div class="space-y-2">
+                ${state.badges.map(b => `
+                  <div class="p-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <span class="inline-block px-2 py-0.5 rounded text-[11px] font-medium border ${b.style}">${escapeHtml(b.name)}</span>
+                      <div class="text-[11px] text-zinc-500 mt-1 truncate">${escapeHtml(b.rule)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="pt-2 border-t border-[#F1F5F9] flex gap-2">
+                <input id="new-badge-name" type="text" placeholder="新头衔名称..." class="flex-1 min-w-0 h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs focus:outline-none focus:bg-white" />
+                <button type="button" onclick="addUserBadge()" class="h-9 px-3.5 rounded-xl bg-zinc-900 text-white text-xs font-medium shrink-0">添加</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 3.7 附件库 (移动端 2 列 / 桌面端 4 列)
+    function renderMediaView() {
+      return `
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#EAEAEA] space-y-4">
+          <div class="text-xs text-zinc-500">点击“复制外链”即可在 Markdown 文章中引用图片或附件。</div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+            ${state.media.map(m => {
+              const isImg = m.type.startsWith('image/');
+              return `
+                <div class="rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] overflow-hidden flex flex-col justify-between">
+                  <div class="aspect-video bg-white border-b border-[#EAEAEA] flex items-center justify-center overflow-hidden">
+                    ${isImg
+                      ? `<img src="${m.url}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover" />`
+                      : `<span class="text-[11px] font-mono text-zinc-400 px-2.5 py-1 rounded bg-[#FAFAFA] border border-[#EAEAEA]">${escapeHtml(m.type)}</span>`}
+                  </div>
+                  <div class="p-3 space-y-2">
+                    <div class="text-xs font-medium text-zinc-900 truncate" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</div>
+                    <div class="flex items-center justify-between text-[10px] text-zinc-400 font-mono">
+                      <span>${m.size}</span>
+                      <span>${m.date.slice(5)}</span>
+                    </div>
+                    <div class="pt-2 border-t border-[#EAEAEA] flex items-center justify-between gap-1">
+                      <button type="button" onclick="copyMediaUrl('${m.url}')" class="h-7 px-2 rounded-lg bg-white border border-[#EAEAEA] text-[11px] font-medium text-zinc-800">复制外链</button>
+                      <button type="button" onclick="deleteMedia(${m.id})" class="h-7 px-1.5 text-[11px] text-zinc-400 hover:text-rose-600">删除</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 3.8 外观 (主题解耦管理)
+    function renderThemesView() {
+      return `
+        <div class="space-y-4 sm:space-y-5">
+          <div class="p-4 rounded-2xl bg-white border border-[#EAEAEA] text-xs text-zinc-600 leading-relaxed">
+            系统核心与前端主题完全解耦：切换任意主题不会改动文章、独立页面、自定义字段或评论数据。
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            ${state.themes.map(th => `
+              <div class="bg-white rounded-2xl border ${th.active ? 'border-zinc-900' : 'border-[#EAEAEA]'} overflow-hidden flex flex-col justify-between">
+                <div>
+                  <div class="h-32 sm:h-36 bg-[#FAFAFA] border-b border-[#EAEAEA] flex flex-col items-center justify-center p-4">
+                    <div class="text-xs font-semibold tracking-wide text-zinc-800">${escapeHtml(th.previewText)}</div>
+                    <div class="text-[11px] font-mono text-zinc-400 mt-1">v${th.version} · ${escapeHtml(th.author)}</div>
+                  </div>
+                  <div class="p-4 sm:p-5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <h3 class="text-sm font-semibold text-zinc-900">${escapeHtml(th.name)}</h3>
+                      ${th.active ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-900 text-white shrink-0">当前启用</span>` : ''}
+                    </div>
+                    <p class="text-xs text-zinc-500 leading-relaxed">${escapeHtml(th.description)}</p>
+                  </div>
+                </div>
+
+                <div class="px-4 sm:px-5 py-3.5 bg-[#FAFAFA] border-t border-[#EAEAEA] flex items-center gap-2">
+                  ${th.active
+                    ? `<button type="button" onclick="openExtensionModal('theme', '${th.id}')" class="w-full h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">主题设置</button>`
+                    : `<button type="button" onclick="activateTheme('${th.id}')" class="flex-1 h-9 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-800 transition">启用主题</button>
+                       <button type="button" onclick="openExtensionModal('theme', '${th.id}')" class="h-9 px-3 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 text-xs text-zinc-600">选项</button>`}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 3.9 插件管理 (响应式卡片/行布局)
+    function renderPluginsView() {
+      return `
+        <div class="bg-white rounded-2xl border border-[#EAEAEA] divide-y divide-[#F1F5F9]">
+          ${state.plugins.map(plg => `
+            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#FAFAFA]/60 transition">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-semibold text-zinc-900">${escapeHtml(plg.name)}</span>
+                  <span class="text-[11px] font-mono text-zinc-400">v${plg.version}</span>
+                </div>
+                <p class="text-xs text-zinc-500 leading-relaxed">${escapeHtml(plg.description)}</p>
+              </div>
+              <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#F1F5F9] shrink-0">
+                <button type="button" onclick="openExtensionModal('plugin', '${plg.id}')" class="h-8 px-3 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700">参数配置</button>
+                <button type="button" onclick="togglePlugin('${plg.id}')" class="w-10 h-5.5 rounded-full p-0.5 transition ${plg.enabled ? 'bg-zinc-900' : 'bg-zinc-200'}" aria-label="启停插件">
+                  <span class="block w-4.5 h-4.5 rounded-full bg-white transition-transform ${plg.enabled ? 'translate-x-4.5' : 'translate-x-0'}"></span>
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // 3.10 系统设置
+    function renderSettingsView() {
+      const s = state.settings;
+      return `
+        <div class="max-w-2xl space-y-5">
+          <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#EAEAEA] space-y-4 text-xs">
+            <h3 class="text-sm font-semibold text-zinc-900 pb-2 border-b border-[#F1F5F9]">站点基础配置</h3>
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1.5">站点名称</label>
+              <input id="set-title" type="text" value="${escapeHtml(s.siteTitle)}" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-400" />
+            </div>
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1.5">站点副标题</label>
+              <input id="set-subtitle" type="text" value="${escapeHtml(s.siteSubtitle)}" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-400" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-medium text-zinc-700 mb-1.5">站点地址 (URL)</label>
+                <input id="set-url" type="text" value="${escapeHtml(s.siteUrl)}" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] font-mono text-zinc-800 focus:outline-none focus:bg-white" />
+              </div>
+              <div>
+                <label class="block font-medium text-zinc-700 mb-1.5">每页文章显示数</label>
+                <input id="set-per-page" type="number" value="${s.postsPerPage}" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] font-mono text-zinc-800 focus:outline-none focus:bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#EAEAEA] space-y-4 text-xs">
+            <h3 class="text-sm font-semibold text-zinc-900 pb-2 border-b border-[#F1F5F9]">评论审核策略</h3>
+            <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
+              <div>
+                <div class="font-medium text-zinc-800">强制访客填写昵称与有效邮箱</div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">用于防垃圾校验及自动关联用户头衔</div>
+              </div>
+              <input id="set-req-email" type="checkbox" ${s.requireNameEmail ? 'checked' : ''} class="w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-0 shrink-0" />
+            </label>
+            <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
+              <div>
+                <div class="font-medium text-zinc-800">新访客首次评论必须经过审核</div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">已有历史批准记录的邮箱再次留言将直接公开</div>
+              </div>
+              <input id="set-mod-first" type="checkbox" ${s.moderateFirstTime ? 'checked' : ''} class="w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-0 shrink-0" />
+            </label>
+
+            <div class="pt-3 border-t border-[#F1F5F9] flex justify-end">
+              <button type="button" onclick="saveSystemSettings()" class="w-full sm:w-auto h-9 px-5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-medium transition">保存系统设置</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. 交互操作逻辑
+    // =========================================================================
+    function saveQuickDraft() {
+      const titleInput = document.getElementById('quick-draft-title');
+      const bodyInput = document.getElementById('quick-draft-body');
+      const catId = Number(document.getElementById('quick-draft-cat').value);
+      const title = titleInput.value.trim();
+      const body = bodyInput.value.trim();
+
+      if (!title && !body) {
+        showToast('请先输入草稿标题或内容');
+        return;
+      }
+
+      state.posts.unshift({
+        id: Date.now(),
+        title: title || '未命名草稿',
+        slug: 'draft-' + Date.now(),
+        categoryId: catId,
+        tags: [],
+        status: 'draft',
+        pinned: false,
+        date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+        views: 0,
+        content: body,
+        customFields: []
+      });
+
+      titleInput.value = '';
+      bodyInput.value = '';
+      renderHeaderAndView();
+      showToast('已存入文章草稿箱');
+    }
+
+    function setPostStatusFilter(st) {
+      state.postStatusFilter = st;
+      state.selectedPostIds = [];
+      renderHeaderAndView();
+    }
+
+    function setPostCategoryFilter(catId) {
+      state.postCategoryFilter = catId;
+      state.selectedPostIds = [];
+      renderHeaderAndView();
+    }
+
+    function setPostSearch(val) {
+      state.postSearch = val;
+      renderHeaderAndView();
+    }
+
+    function toggleSelectPost(id) {
+      const idx = state.selectedPostIds.indexOf(id);
+      if (idx > -1) state.selectedPostIds.splice(idx, 1);
+      else state.selectedPostIds.push(id);
+      renderHeaderAndView();
+    }
+
+    function toggleSelectAllPosts(checked) {
+      state.selectedPostIds = checked ? state.posts.map(p => p.id) : [];
+      renderHeaderAndView();
+    }
+
+    function bulkDeletePosts() {
+      const count = state.selectedPostIds.length;
+      state.posts = state.posts.filter(p => !state.selectedPostIds.includes(p.id));
+      state.selectedPostIds = [];
+      renderHeaderAndView();
+      showToast(`已删除 ${count} 篇文章`);
+    }
+
+    function togglePinPost(id) {
+      const p = state.posts.find(item => item.id === id);
+      if (p) {
+        p.pinned = !p.pinned;
+        renderHeaderAndView();
+        showToast(p.pinned ? '文章已置顶' : '已取消置顶');
+      }
+    }
+
+    function deletePost(id) {
+      state.posts = state.posts.filter(p => p.id !== id);
+      renderHeaderAndView();
+      showToast('文章已删除');
+    }
+
+    // 撰写文章相关交互
+    function autoGenerateSlug(titleVal) {
+      const slugInput = document.getElementById('editor-slug');
+      if (!slugInput || state.editingPostId) return;
+      if (!slugInput.dataset.manual) {
+        const ascii = titleVal.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        if (ascii) slugInput.value = ascii;
+      }
+    }
+
+    function insertMd(snippet) {
+      const ta = document.getElementById('editor-body');
+      const s = ta.selectionStart;
+      const e = ta.selectionEnd;
+      ta.value = ta.value.slice(0, s) + snippet + ta.value.slice(e);
+      ta.focus();
+      refreshEditorPreview();
+    }
+
+    function toggleEditorPreview() {
+      state.editorSplitPreview = !state.editorSplitPreview;
+      const snap = collectEditorForm();
+      renderHeaderAndView();
+      restoreEditorForm(snap);
+      refreshEditorPreview();
+    }
+
+    function switchMobileEditorTab(tab) {
+      state.mobileEditorTab = tab;
+      const snap = collectEditorForm();
+      renderHeaderAndView();
+      restoreEditorForm(snap);
+      if (tab === 'preview') refreshEditorPreview();
+    }
+
+    function toggleMobilePropsDrawer() {
+      state.mobilePropsDrawerOpen = !state.mobilePropsDrawerOpen;
+      const snap = collectEditorForm();
+      renderHeaderAndView();
+      restoreEditorForm(snap);
+    }
+
+    function refreshEditorPreview() {
+      const box = document.getElementById('editor-preview-box');
+      const bodyEl = document.getElementById('editor-body');
+      if (!box || !bodyEl) return;
+      const raw = bodyEl.value;
+      box.innerHTML = escapeHtml(raw)
+        .replace(/^### (.*$)/gim, '<h3 class="text-base font-semibold text-zinc-900 mt-4 mb-1.5">$1</h3>')
+        .replace(/\*\*(.*?)\*\*/gim, '<strong class="font-semibold text-zinc-900">$1</strong>')
+        .replace(/\*(.*?)\*/gim, '<em class="italic">$1</em>')
+        .replace(/^&gt; (.*$)/gim, '<blockquote class="border-l-2 border-zinc-300 pl-3 text-zinc-500 my-2">$1</blockquote>')
+        .replace(/`([^`]+)`/gim, '<code class="px-1.5 py-0.5 rounded bg-zinc-200/70 font-mono text-xs">$1</code>')
+        .replace(/\n/g, '<br />') || '<span class="text-zinc-400">暂无正文内容可预览...</span>';
+    }
+
+    function renderCustomFieldRowHtml(key = '', val = '') {
+      return `
+        <div class="cf-row flex items-center gap-1.5">
+          <input type="text" value="${escapeHtml(key)}" placeholder="字段名" class="cf-key w-2/5 min-w-0 h-8 px-2.5 rounded-lg bg-[#FAFAFA] border border-[#EAEAEA] font-mono text-xs text-zinc-800 focus:outline-none focus:bg-white" />
+          <input type="text" value="${escapeHtml(val)}" placeholder="字段值" class="cf-val flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-800 focus:outline-none focus:bg-white" />
+          <button type="button" onclick="this.parentElement.remove()" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-600 shrink-0" aria-label="移除字段">×</button>
+        </div>
+      `;
+    }
+
+    function addCustomFieldRow() {
+      const list = document.getElementById('custom-fields-list');
+      if (list) list.insertAdjacentHTML('beforeend', renderCustomFieldRowHtml());
+    }
+
+    function collectEditorForm() {
+      const cfRows = document.querySelectorAll('#custom-fields-list .cf-row');
+      const customFields = [];
+      cfRows.forEach(row => {
+        const k = row.querySelector('.cf-key').value.trim();
+        const v = row.querySelector('.cf-val').value.trim();
+        if (k) customFields.push({ key: k, value: v });
+      });
+
+      return {
+        title: document.getElementById('editor-title')?.value || '',
+        slug: document.getElementById('editor-slug')?.value || '',
+        content: document.getElementById('editor-body')?.value || '',
+        status: document.getElementById('editor-status')?.value || 'published',
+        pinned: document.getElementById('editor-pinned')?.checked || false,
+        categoryId: Number(document.getElementById('editor-category')?.value || 1),
+        tags: (document.getElementById('editor-tags')?.value || '').split(/[,，]/).map(t => t.trim()).filter(Boolean),
+        customFields
+      };
+    }
+
+    function restoreEditorForm(data) {
+      if (document.getElementById('editor-title')) document.getElementById('editor-title').value = data.title;
+      if (document.getElementById('editor-slug')) document.getElementById('editor-slug').value = data.slug;
+      if (document.getElementById('editor-body')) document.getElementById('editor-body').value = data.content;
+      if (document.getElementById('editor-status')) document.getElementById('editor-status').value = data.status;
+      if (document.getElementById('editor-pinned')) document.getElementById('editor-pinned').checked = data.pinned;
+      if (document.getElementById('editor-category')) document.getElementById('editor-category').value = data.categoryId;
+      if (document.getElementById('editor-tags')) document.getElementById('editor-tags').value = data.tags.join(', ');
+    }
+
+    function submitPostForm(forceStatus = null) {
+      const data = collectEditorForm();
+      if (!data.title.trim()) {
+        showToast('请填写文章标题');
+        return;
+      }
+      const finalStatus = forceStatus || data.status;
+      const finalSlug = data.slug.trim() || `post-${Date.now()}`;
+
+      if (state.editingPostId) {
+        const target = state.posts.find(p => p.id === state.editingPostId);
+        if (target) {
+          Object.assign(target, {
+            title: data.title.trim(),
+            slug: finalSlug,
+            content: data.content,
+            status: finalStatus,
+            pinned: data.pinned,
+            categoryId: data.categoryId,
+            tags: data.tags,
+            customFields: data.customFields
+          });
+        }
+        showToast(finalStatus === 'draft' ? '文章已存为草稿' : '文章已更新');
+      } else {
+        state.posts.unshift({
+          id: Date.now(),
+          title: data.title.trim(),
+          slug: finalSlug,
+          content: data.content,
+          status: finalStatus,
+          date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          pinned: data.pinned,
+          categoryId: data.categoryId,
+          tags: data.tags,
+          customFields: data.customFields,
+          views: 0
+        });
+        showToast(finalStatus === 'draft' ? '新草稿已保存' : '新文章已发布');
+      }
+
+      state.mobilePropsDrawerOpen = false;
+      navigateTo('posts');
+    }
+
+    // 独立页面模态框
+    function openPageModal(id = null) {
+      const modal = document.getElementById('page-modal');
+      modal.classList.remove('hidden');
+      if (id) {
+        const pg = state.pages.find(p => p.id === id);
+        document.getElementById('page-modal-heading').textContent = '编辑独立页面';
+        document.getElementById('pg-id').value = pg.id;
+        document.getElementById('pg-title').value = pg.title;
+        document.getElementById('pg-slug').value = pg.slug;
+        document.getElementById('pg-template').value = pg.template;
+        document.getElementById('pg-order').value = pg.order;
+        document.getElementById('pg-visible').checked = pg.visible;
+        document.getElementById('pg-content').value = pg.content;
+      } else {
+        document.getElementById('page-modal-heading').textContent = '新建独立页面';
+        document.getElementById('pg-id').value = '';
+        document.getElementById('pg-title').value = '';
+        document.getElementById('pg-slug').value = '';
+        document.getElementById('pg-template').value = 'default.php';
+        document.getElementById('pg-order').value = state.pages.length + 1;
+        document.getElementById('pg-visible').checked = true;
+        document.getElementById('pg-content').value = '';
+      }
+    }
+
+    function closePageModal() {
+      document.getElementById('page-modal').classList.add('hidden');
+    }
+
+    function savePage() {
+      const idVal = document.getElementById('pg-id').value;
+      const title = document.getElementById('pg-title').value.trim();
+      const slug = document.getElementById('pg-slug').value.trim();
+      const template = document.getElementById('pg-template').value;
+      const order = Number(document.getElementById('pg-order').value) || 1;
+      const visible = document.getElementById('pg-visible').checked;
+      const content = document.getElementById('pg-content').value;
+
+      if (!title || !slug) {
+        showToast('请填写页面标题与固定路径');
+        return;
+      }
+
+      if (idVal) {
+        const pg = state.pages.find(p => p.id === Number(idVal));
+        if (pg) Object.assign(pg, { title, slug, template, order, visible, content, updatedAt: new Date().toISOString().slice(0, 10) });
+      } else {
+        state.pages.push({ id: Date.now(), title, slug, template, order, visible, content, updatedAt: new Date().toISOString().slice(0, 10) });
+      }
+
+      closePageModal();
+      renderHeaderAndView();
+      showToast('独立页面已保存');
+    }
+
+    function deletePage(id) {
+      state.pages = state.pages.filter(p => p.id !== id);
+      renderHeaderAndView();
+      showToast('独立页面已删除');
+    }
+
+    // 分类与标签
+    function addCategory() {
+      const name = document.getElementById('new-cat-name').value.trim();
+      const slug = document.getElementById('new-cat-slug').value.trim() || `cat-${Date.now()}`;
+      const description = document.getElementById('new-cat-desc').value.trim();
+      if (!name) {
+        showToast('请输入分类名称');
+        return;
+      }
+      state.categories.push({ id: Date.now(), name, slug, description });
+      renderHeaderAndView();
+      showToast(`已添加分类「${name}」`);
+    }
+
+    function deleteCategory(id) {
+      if (state.categories.length <= 1) {
+        showToast('至少需要保留一个分类');
+        return;
+      }
+      state.categories = state.categories.filter(c => c.id !== id);
+      renderHeaderAndView();
+      showToast('分类已删除');
+    }
+
+    function filterByTag(tagName) {
+      state.postSearch = tagName;
+      state.postStatusFilter = 'all';
+      navigateTo('posts');
+    }
+
+    function getAllUniqueTags() {
+      const map = {};
+      state.posts.forEach(p => (p.tags || []).forEach(t => { map[t] = (map[t] || 0) + 1; }));
+      return Object.entries(map).map(([name, count]) => ({ name, count }));
+    }
+
+    // 评论与头衔操作
+    function setCommentFilter(f) {
+      state.commentFilter = f;
+      renderHeaderAndView();
+    }
+
+    function approveComment(id) {
+      const c = state.comments.find(item => item.id === id);
+      if (c) {
+        c.status = 'approved';
+        renderSidebar();
+        renderHeaderAndView();
+        showToast('评论已批准公开');
+      }
+    }
+
+    function markSpamComment(id) {
+      const c = state.comments.find(item => item.id === id);
+      if (c) {
+        c.status = 'spam';
+        renderSidebar();
+        renderHeaderAndView();
+        showToast('已驳回并移入垃圾评论');
+      }
+    }
+
+    function deleteComment(id) {
+      state.comments = state.comments.filter(item => item.id !== id);
+      renderSidebar();
+      renderHeaderAndView();
+      showToast('评论已删除');
+    }
+
+    function openReplyModal(id) {
+      const c = state.comments.find(item => item.id === id);
+      if (!c) return;
+      document.getElementById('reply-target-id').value = c.id;
+      document.getElementById('reply-modal-title').textContent = `回复 @${c.nickname}`;
+      document.getElementById('reply-quote').textContent = c.content;
+      document.getElementById('reply-modal-textarea').value = c.reply || '';
+      document.getElementById('reply-modal').classList.remove('hidden');
+      document.getElementById('reply-modal-textarea').focus();
+    }
+
+    function closeReplyModal() {
+      document.getElementById('reply-modal').classList.add('hidden');
+    }
+
+    function confirmReplyModal() {
+      const id = Number(document.getElementById('reply-target-id').value);
+      const text = document.getElementById('reply-modal-textarea').value.trim();
+      if (!text) {
+        showToast('请输入回复内容');
+        return;
+      }
+      const c = state.comments.find(item => item.id === id);
+      if (c) {
+        c.reply = text;
+        c.status = 'approved';
+      }
+      closeReplyModal();
+      renderSidebar();
+      renderHeaderAndView();
+      showToast('回复已发送');
+    }
+
+    function addUserBadge() {
+      const input = document.getElementById('new-badge-name');
+      const name = input.value.trim();
+      if (!name) {
+        showToast('请输入头衔名称');
+        return;
+      }
+      const styles = [
+        'bg-purple-50 text-purple-600 border-purple-200',
+        'bg-teal-50 text-teal-600 border-teal-200',
+        'bg-indigo-50 text-indigo-600 border-indigo-200'
+      ];
+      state.badges.push({
+        id: Date.now(),
+        name,
+        rule: '自定义手动授予头衔',
+        style: styles[state.badges.length % styles.length]
+      });
+      renderHeaderAndView();
+      showToast(`已新增头衔「${name}」`);
+    }
+
+    // 附件库操作
+    function simulateUploadMedia() {
+      const idx = state.media.length + 1;
+      state.media.unshift({
+        id: Date.now(),
+        name: `upload-asset-0${idx}.png`,
+        type: 'image/png',
+        size: '295 KB',
+        date: new Date().toISOString().slice(0, 10),
+        url: `https://placehold.co/600x400/f4f4f5/52525b?text=asset-0${idx}.png`
+      });
+      renderHeaderAndView();
+      showToast('附件已上传至媒体库');
+    }
+
+    function copyMediaUrl(url) {
+      const temp = document.createElement('input');
+      temp.value = url;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('外链地址已复制到剪贴板');
+    }
+
+    function deleteMedia(id) {
+      state.media = state.media.filter(m => m.id !== id);
+      renderHeaderAndView();
+      showToast('附件已删除');
+    }
+
+    // 外观与插件独立配置
+    function activateTheme(themeId) {
+      state.themes.forEach(t => { t.active = (t.id === themeId); });
+      renderHeaderAndView();
+      const current = state.themes.find(t => t.id === themeId);
+      showToast(`已切换前端主题为「${current.name}」`);
+    }
+
+    function togglePlugin(pluginId) {
+      const plg = state.plugins.find(p => p.id === pluginId);
+      if (plg) {
+        plg.enabled = !plg.enabled;
+        renderHeaderAndView();
+        showToast(`${plg.name} 已${plg.enabled ? '启用' : '禁用'}`);
+      }
+    }
+
+    function openExtensionModal(kind, id) {
+      const list = kind === 'theme' ? state.themes : state.plugins;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+
+      state.currentExtConfig = { kind, id };
+      document.getElementById('ext-modal-title').textContent = `${item.name} · 设置`;
+      document.getElementById('ext-modal-desc').textContent = kind === 'theme'
+        ? '以下配置项由当前主题独立注册，与博客系统核心完全分离'
+        : '插件独立运行参数配置';
+
+      const body = document.getElementById('ext-modal-body');
+      body.innerHTML = item.options.map((opt, idx) => {
+        if (opt.type === 'checkbox') {
+          return `
+            <label class="flex items-center justify-between gap-3 py-2 border-b border-[#F1F5F9] cursor-pointer">
+              <span class="font-medium text-zinc-800">${escapeHtml(opt.label)}</span>
+              <input data-opt-idx="${idx}" type="checkbox" ${opt.value ? 'checked' : ''} class="ext-opt-input w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-0 shrink-0" />
+            </label>
+          `;
+        }
+        if (opt.type === 'select') {
+          return `
+            <div>
+              <label class="block font-medium text-zinc-700 mb-1.5">${escapeHtml(opt.label)}</label>
+              <select data-opt-idx="${idx}" class="ext-opt-input w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none">
+                ${opt.choices.map(ch => `<option value="${ch.v}" ${opt.value === ch.v ? 'selected' : ''}>${escapeHtml(ch.l)}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        }
+        return `
+          <div>
+            <label class="block font-medium text-zinc-700 mb-1.5">${escapeHtml(opt.label)}</label>
+            <input data-opt-idx="${idx}" type="text" value="${escapeHtml(opt.value)}" class="ext-opt-input w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none focus:bg-white" />
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('extension-modal').classList.remove('hidden');
+    }
+
+    function closeExtensionModal() {
+      document.getElementById('extension-modal').classList.add('hidden');
+      state.currentExtConfig = null;
+    }
+
+    function saveExtensionOptions() {
+      if (!state.currentExtConfig) return;
+      const { kind, id } = state.currentExtConfig;
+      const list = kind === 'theme' ? state.themes : state.plugins;
+      const item = list.find(x => x.id === id);
+
+      document.querySelectorAll('#ext-modal-body .ext-opt-input').forEach(el => {
+        const idx = Number(el.dataset.optIdx);
+        const opt = item.options[idx];
+        opt.value = opt.type === 'checkbox' ? el.checked : el.value;
+      });
+
+      closeExtensionModal();
+      showToast(`已保存「${item.name}」的配置`);
+    }
+
+    function saveSystemSettings() {
+      state.settings.siteTitle = document.getElementById('set-title').value.trim();
+      state.settings.siteSubtitle = document.getElementById('set-subtitle').value.trim();
+      state.settings.siteUrl = document.getElementById('set-url').value.trim();
+      state.settings.postsPerPage = Number(document.getElementById('set-per-page').value) || 10;
+      state.settings.requireNameEmail = document.getElementById('set-req-email').checked;
+      state.settings.moderateFirstTime = document.getElementById('set-mod-first').checked;
+      showToast('系统设置已保存');
+    }
+
+    // =========================================================================
+    // 5. 徽章与提示工具
+    // =========================================================================
+    function renderPostStatusBadge(status) {
+      const map = {
+        published: '<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-50 text-emerald-700 shrink-0">已发布</span>',
+        draft: '<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 text-amber-700 shrink-0">草稿</span>'
+      };
+      return map[status] || '';
+    }
+
+    function renderCommentStatusBadge(status) {
+      const map = {
+        approved: '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700">已批准</span>',
+        pending: '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80">待审</span>',
+        spam: '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-50 text-rose-600">垃圾评论</span>'
+      };
+      return map[status] || '';
+    }
+
+    function renderBadgePill(badgeName) {
+      const found = state.badges.find(b => b.name === badgeName);
+      const cls = found ? found.style : 'bg-zinc-100 text-zinc-600 border-zinc-200';
+      return `<span class="px-1.5 py-0.2 rounded text-[10px] font-medium border ${cls}">${escapeHtml(badgeName)}</span>`;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-zinc-800 flex items-center gap-2 transition-all duration-200 translate-y-2 opacity-0 max-w-full';
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span><span class="truncate">${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0');
+        setTimeout(() => el.remove(), 220);
+      }, 2400);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      renderHeaderAndView();
+    });
+  </script>
+</body>
+</html>

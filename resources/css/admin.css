@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* 字体与后台原型保持一致 */
+@theme {
+  --font-sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+}
+
+/* 后台原型中的自定义工具类 */
+
+/* 隐藏横向滚动条但保留滚动 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 移动端底部安全区适配 */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 1rem);
+}

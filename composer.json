@@ -1,0 +1,21 @@
+{
+    "name": "eira/eira",
+    "description": "Eira 内容管理系统：一个为写作者造的现代博客系统。雪落无声，文字有声。",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.1",
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "league/commonmark": "^2.10"
+    },
+    "autoload": {
+        "psr-4": {
+            "Eira\\": "app/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}
