@@ -7,7 +7,7 @@
 $navGroups = [
     '概览' => [['dashboard', '控制台', '/admin']],
     '内容创作' => [['posts', '所有文章', '/admin/posts'], ['write', '撰写文章', '/admin/posts/write'], ['pages', '独立页面', '/admin/pages'], ['taxonomies', '分类与标签', '/admin/taxonomies']],
-    '社区与资源' => [['comments', '评论管理', '/admin/comments'], ['media', '附件库', '/admin/media']],
+    '社区与资源' => [['comments', '评论管理', '/admin/comments'], ['links', '友链管理', '/admin/links'], ['media', '附件库', '/admin/media']],
     '外观与系统' => [['themes', '外观', '/admin/themes'], ['plugins', '插件管理', '/admin/plugins'], ['settings', '系统设置', '/admin/settings'], ['users', '用户管理', '/admin/users'], ['import', '数据导入', '/admin/import']],
 ];
 $pendingComments = Eira\Models\Comment::count(['status' => 'pending']);
@@ -18,6 +18,7 @@ $icons = [
     'pages' => '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
     'taxonomies' => '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
     'comments' => '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+    'links' => '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     'media' => '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
     'themes' => '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
     'plugins' => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',

@@ -291,13 +291,18 @@ final class MediaController extends Controller
         };
     }
 
-    /** 单个文件的大小上限（字节）：PHP 配置的上传上限与 20MB 两者取小 */
+    /** 单个文件的大小上限（字节）：站点设置值与 PHP 配置上传上限两者取小 */
     private static function maxUploadSize(): int
     {
+        // 站点自定义上限（MB），默认 20MB
+        $settingMb = (int) \Eira\Models\Setting::get('upload_max_size_mb', '20');
+        if ($settingMb < 1) {
+            $settingMb = 20;
+        }
         $limits = [
+            $settingMb * 1024 * 1024,
             self::iniBytes(ini_get('upload_max_filesize')),
             self::iniBytes(ini_get('post_max_size')),
-            20 * 1024 * 1024,
         ];
 
         // 配置为 0 表示不限制，不参与比较

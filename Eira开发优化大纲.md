@@ -197,6 +197,34 @@
 | 1.1.0 | 基础设施完善 | 已完成：安装向导自动创建 uploads 软链接 + GitHub Actions 自动 Release + MySQL 兼容性确认 + 未安装版压缩包 |
 | 1.1.1 | 互动功能 | 已完成：WeAvatar 头像 + 二级评论嵌套 + 点赞模块 |
 | 1.1.2 | 主题体验 | 已完成：深色模式 + 移动端导航 + 登录用户评论自动填充 |
+| 1.1.3 | 体验打磨 | 已完成：导航居中修复 + 集中式深色 CSS + 友链管理系统（自助申请+后台审核）+ 附件上传大小设置 |
+
+### v1.1.3 详细变更
+
+**顶部导航垂直居中修复**：
+- 桌面导航 `<a>` 链接加 `inline-flex items-center leading-none` 显式约束
+- 修复中文 glyph 在 Baseline 渲染时视觉偏上漂浮的问题
+- 移动端汉堡菜单、深色模式切换按钮、搜索按钮均保持对齐
+
+**集中式深色模式 CSS 变量**：
+- 在 header.php `<style>` 块定义完整色板：`--e-bg / --e-bg-soft / --e-card / --e-border / --e-text / --e-text-dim / --e-text-faint / --e-hover`
+- 同时用 `html.dark` 选择器统一覆盖 Tailwind 硬编码类（`.bg-white`、`.bg-[#FAFAFA]`、`.border-[#EAEAEA]`、`.text-zinc-*`）
+- 后续新增组件无需逐处写 `dark:` 前缀，自动适配深色
+- 附带 `.prose-mono pre { overflow-x: auto }` 防止长代码撑破栏宽
+
+**友情链接管理系统**：
+- 新迁移 4：`eira_links` 表（id、name、url、description、email、status[pending/approved/rejected]、sort_order、created_at）
+- 新建模型 `Eira\Models\Link`
+- 前台 [/links] 改为从数据库读 status=approved 友链，并新增「申请交换友链」自助表单（name/url/email/description）
+- 前台控制器 `Eira\Http\Front\LinkController::apply()`：URL 强制 http(s)、邮箱格式校验、近 30 分钟粗粒度限频、自动邮件通知博主
+- 后台新增「友链管理」页（[/admin/links]）：列表、按状态筛选（待审/已通过/已驳回）、通过/驳回/重置待审/删除、右侧手动新增表单（默认直接通过）
+- 后台侧栏「社区与资源」组加入「友链管理」入口
+- 旧的主题配置 `theme.mono.friend_links` 文本不再使用（数据库为权威来源）
+
+**附件库上传限制设置**：
+- 新增 Setting：`upload_max_size_mb`（默认 20，范围 1~200 MB）
+- `MediaController::maxUploadSize()` 改为优先读 Setting 值，与 PHP ini 上限取小
+- 后台「系统设置」页新增「附件单个文件大小上限（MB）」输入框
 
 ### v1.1.2 详细变更
 

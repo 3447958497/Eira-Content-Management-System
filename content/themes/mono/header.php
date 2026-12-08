@@ -67,12 +67,67 @@ $navItems = [
     };
   </script>
   <style>
+    /* ============ 主题色板（集中维护，深浅两套） ============ */
+    :root {
+      --e-bg: #FFFFFF;
+      --e-bg-soft: #FAFAFA;
+      --e-card: #FFFFFF;
+      --e-border: #EAEAEA;
+      --e-text: #18181B;
+      --e-text-dim: #71717A;
+      --e-text-faint: #A1A1AA;
+      --e-hover: #F4F4F5;
+    }
+    html.dark {
+      --e-bg: #18181B;
+      --e-bg-soft: #1F1F23;
+      --e-card: #1F1F23;
+      --e-border: #2E2E33;
+      --e-text: #F4F4F5;
+      --e-text-dim: #A1A1AA;
+      --e-text-faint: #71717A;
+      --e-hover: #27272A;
+    }
+    body { background: var(--e-bg); color: var(--e-text); }
+    .e-bg { background-color: var(--e-bg); }
+    .e-bg-soft { background-color: var(--e-bg-soft); }
+    .e-card { background-color: var(--e-card); }
+    .e-border { border-color: var(--e-border); }
+    .e-text { color: var(--e-text); }
+    .e-text-dim { color: var(--e-text-dim); }
+    .e-text-faint { color: var(--e-text-faint); }
+    .e-hover:hover { background-color: var(--e-hover); }
+
     /* 隐藏横向滚动条但保持顺滑触摸滚动 */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     /* 细腻阅读选区配色 */
     ::selection { background-color: #18181B; color: #FFFFFF; }
     .dark ::selection { background-color: #FFFFFF; color: #18181B; }
+    /* 代码块横向滚动，避免长代码撑破栏宽 */
+    .prose-mono pre { overflow-x: auto; }
+
+    /* ============ 深色模式集中覆盖 ============
+       主题模板里大量使用 bg-white / bg-[#FAFAFA] / border-[#EAEAEA] 等
+       Tailwind 类。这里统一用 html.dark 选择器覆盖这些类，
+       后续新增组件无需单独写 dark: 前缀。 */
+    html.dark body { background-color: #18181B; color: #F4F4F5; }
+    html.dark .bg-white { background-color: #1F1F23 !important; }
+    html.dark .bg-\[\#FAFAFA\] { background-color: #27272A !important; }
+    html.dark .border-\[\#EAEAEA\] { border-color: #2E2E33 !important; }
+    html.dark .divide-\[\#EAEAEA\] > * + * { border-color: #2E2E33 !important; }
+    html.dark .text-zinc-900 { color: #F4F4F5 !important; }
+    html.dark .text-zinc-800 { color: #E4E4E7 !important; }
+    html.dark .text-zinc-700 { color: #D4D4D8 !important; }
+    html.dark .text-zinc-600 { color: #A1A1AA !important; }
+    html.dark .text-zinc-500 { color: #A1A1AA !important; }
+    html.dark .text-zinc-400 { color: #71717A !important; }
+    html.dark .text-zinc-300 { color: #52525B !important; }
+    html.dark .placeholder\:text-zinc-400::placeholder { color: #52525B !important; }
+    /* hover 态的白色背景在深色下适配 */
+    html.dark .hover\:bg-\[\#FAFAFA\]:hover { background-color: #27272A !important; }
+    /* 顶栏半透明背景 */
+    html.dark header[class*="bg-white/"] { background-color: rgba(31, 31, 35, 0.95) !important; }
   </style>
 </head>
 <body class="bg-white text-zinc-900 dark:bg-[#18181B] dark:text-zinc-100 font-sans antialiased overflow-x-hidden min-h-screen flex flex-col">
@@ -96,7 +151,7 @@ $navItems = [
         <nav class="hidden sm:flex items-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar">
           <?php foreach ($navItems as $item): ?>
             <?php $active = $currentNav === $item['key']; ?>
-            <a href="<?= e($item['url']) ?>" class="h-8 px-2.5 sm:px-3 rounded-lg text-xs sm:text-[13px] transition whitespace-nowrap <?= $active ? 'text-zinc-900 dark:text-zinc-100 font-medium bg-zinc-100 dark:bg-zinc-800' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60' ?>"><?= e($item['label']) ?></a>
+            <a href="<?= e($item['url']) ?>" class="h-8 px-2.5 sm:px-3 inline-flex items-center rounded-lg text-xs sm:text-[13px] transition whitespace-nowrap leading-none <?= $active ? 'text-zinc-900 dark:text-zinc-100 font-medium bg-zinc-100 dark:bg-zinc-800' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60' ?>"><?= e($item['label']) ?></a>
           <?php endforeach; ?>
         </nav>
 

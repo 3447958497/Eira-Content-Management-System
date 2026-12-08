@@ -80,6 +80,13 @@ $pageSubtitle = '站点基础参数与评论审核规则';
       <p class="text-[11px] text-zinc-400 mt-1">默认 WeAvatar（QQ 邮箱自动取 QQ 头像），可改为其他镜像如 <code>https://cravatar.cn/avatar/</code></p>
     </div>
 
+    <!-- 附件库上传限制 -->
+    <div class="pt-3 border-t border-[#F1F5F9]">
+      <label class="block text-xs font-medium text-zinc-700 mb-1.5">附件单个文件大小上限（MB）</label>
+      <input type="number" name="upload_max_size_mb" min="1" max="200" step="1" value="<?= e($settings['upload_max_size_mb']) ?>" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:bg-white" />
+      <p class="text-[11px] text-zinc-400 mt-1">与 PHP 服务器上传限制两者取小；范围 1 ~ 200 MB</p>
+    </div>
+
     <div class="pt-3 border-t border-[#F1F5F9] flex justify-end">
       <button type="submit" class="flex items-center justify-center w-full sm:w-auto h-9 px-5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-medium transition">保存系统设置</button>
     </div>

@@ -1,35 +1,25 @@
 <?php
 /**
- * 友链页：从主题配置 `theme.mono.friend_links` 读取文本并渲染。
+ * 友链页：从 eira_links 表读取 status=approved 的友链展示，并提供自助申请入口。
  *
- * 每行一条，格式为：名称 | 地址 | 描述。
- * 空状态：还没有友链。
+ * 申请流程：访客在下方表单填写站点信息，POST /links/apply；
+ * 提交后进入 status=pending，管理员在后台「友链管理」审核通过后才展示。
  */
 
 use Eira\Core\View;
-use Eira\Core\Extension;
+use Eira\Models\Link;
 
 $pageTitle = '友人帐';
 $currentNav = 'links';
 
-// 读取主题配置中的友链文本（每行一条）
-$rawText = (string) Extension::option('theme', 'mono', 'friend_links', '');
+// 已通过审核的友链，按 sort_order / id 倒序展示
+$links = Link::where(['status' => 'approved'], '`sort_order` ASC', 0, 0);
 
-// 解析每行：按 "|" 切成三段（名称 / 地址 / 描述）
-$links = [];
-foreach (preg_split('/\r\n|\r|\n/', $rawText) ?: [] as $line) {
-    $line = trim($line);
-    if ($line === '' || !str_contains($line, '|')) {
-        continue;
-    }
-    $parts = array_map('trim', explode('|', $line, 3));
-    [$name, $url, $desc] = [$parts[0], $parts[1] ?? '', $parts[2] ?? ''];
-    if ($name === '' || $url === '') {
-        continue;
-    }
-    $links[] = ['name' => $name, 'url' => $url, 'desc' => $desc];
-}
-
+// flash 信息（App.php 已 share $flash 数组）
+$flashSuccess = $flash['success'] ?? null;
+$flashError = $flash['error'] ?? null;
+?>
+<?php
 echo View::fetch('theme/header', [
     'pageTitle' => $pageTitle,
     'currentNav' => $currentNav,
@@ -43,6 +33,13 @@ echo View::fetch('theme/header', [
       那些在互联网角落里坚持独立写作与思考的朋友们。
     </p>
   </header>
+
+  <?php if ($flashSuccess !== null): ?>
+    <div class="px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800"><?= e($flashSuccess) ?></div>
+  <?php endif; ?>
+  <?php if ($flashError !== null): ?>
+    <div class="px-4 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800"><?= e($flashError) ?></div>
+  <?php endif; ?>
 
   <?php if ($links === []): ?>
     <div class="py-16 text-center space-y-2">
@@ -60,19 +57,49 @@ echo View::fetch('theme/header', [
               <span class="text-xs sm:text-sm font-semibold text-zinc-900 truncate"><?= e($link['name']) ?></span>
               <span class="text-[11px] text-zinc-400 group-hover:translate-x-0.5 transition-transform">↗</span>
             </div>
-            <?php if ($link['desc'] !== ''): ?>
-              <p class="text-xs text-zinc-500 leading-relaxed line-clamp-2"><?= e($link['desc']) ?></p>
+            <?php if (trim((string) ($link['description'] ?? '')) !== ''): ?>
+              <p class="text-xs text-zinc-500 leading-relaxed line-clamp-2"><?= e($link['description']) ?></p>
             <?php endif; ?>
           </div>
         </a>
       <?php endforeach; ?>
     </div>
-
-    <div class="p-4 rounded-2xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-500 space-y-1.5">
-      <div class="font-medium text-zinc-800">申请交换友链</div>
-      <p class="leading-relaxed">欢迎保持长期原创更新的独立博客交换链接，请确保站点支持 HTTPS 且无侵入式广告。</p>
-    </div>
   <?php endif; ?>
+
+  <!-- 自助申请友链 -->
+  <section id="apply" class="p-4 sm:p-5 rounded-2xl bg-[#FAFAFA] border border-[#EAEAEA] space-y-3.5">
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-zinc-900">申请交换友链</h2>
+      <span class="text-[11px] text-zinc-400">审核通过后展示</span>
+    </div>
+    <p class="text-xs text-zinc-500 leading-relaxed">
+      欢迎保持长期原创更新的独立博客交换链接，请确保站点支持 HTTPS 且无侵入式广告。
+    </p>
+
+    <form method="post" action="/links/apply" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <input type="hidden" name="_token" value="<?= e($csrf ?? '') ?>" />
+
+      <div>
+        <label class="block text-[11px] font-medium text-zinc-500 mb-1.5">站点名称 *</label>
+        <input type="text" name="name" required maxlength="60" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" placeholder="例如：雪落无声" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-medium text-zinc-500 mb-1.5">站点地址 *</label>
+        <input type="url" name="url" required maxlength="255" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" placeholder="https://example.com" />
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-[11px] font-medium text-zinc-500 mb-1.5">联系邮箱（可选）</label>
+        <input type="email" name="email" maxlength="120" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" placeholder="用于审核通过 / 驳回时通知" />
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-[11px] font-medium text-zinc-500 mb-1.5">站点简介</label>
+        <textarea name="description" rows="3" maxlength="200" class="w-full p-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 resize-y" placeholder="一句话介绍你的站点（不超过 200 字）"></textarea>
+      </div>
+      <div class="sm:col-span-2 flex justify-end">
+        <button type="submit" class="h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">提交申请</button>
+      </div>
+    </form>
+  </section>
 </div>
 
 <?php

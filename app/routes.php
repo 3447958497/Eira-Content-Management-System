@@ -21,6 +21,7 @@ use Eira\Http\Front\AuthController as FrontAuthController;
 use Eira\Http\Front\CommentController as FrontCommentController;
 use Eira\Http\Front\FeedController;
 use Eira\Http\Front\LikeController;
+use Eira\Http\Front\LinkController as FrontLinkController;
 use Eira\Http\Front\MediaController as FrontMediaController;
 use Eira\Http\Front\PageController as FrontPageController;
 use Eira\Http\Front\PostController as FrontPostController;
@@ -29,6 +30,7 @@ Router::get('/', [FrontPostController::class, 'home']);
 Router::get('/posts/{slug}', [FrontPostController::class, 'show']);
 Router::get('/archives', [FrontPostController::class, 'archives']);
 Router::get('/links', [FrontPageController::class, 'links']);
+Router::post('/links/apply', [FrontLinkController::class, 'apply']);
 Router::get('/pages/{slug}', [FrontPageController::class, 'show']);
 Router::post('/comments', [FrontCommentController::class, 'store']);
 Router::get('/uploads/{year}/{month}/{file}', [FrontMediaController::class, 'show']);
@@ -84,6 +86,12 @@ Router::post('/admin/badges/{id}/delete', [CommentController::class, 'deleteBadg
 Router::get('/admin/media', [MediaController::class, 'index']);
 Router::post('/admin/media/upload', [MediaController::class, 'upload']);
 Router::post('/admin/media/{id}/delete', [MediaController::class, 'delete']);
+
+// 友情链接
+Router::get('/admin/links', [\Eira\Http\Admin\LinkController::class, 'index']);
+Router::post('/admin/links/store', [\Eira\Http\Admin\LinkController::class, 'store']);
+Router::post('/admin/links/{id}/status', [\Eira\Http\Admin\LinkController::class, 'updateStatus']);
+Router::post('/admin/links/{id}/delete', [\Eira\Http\Admin\LinkController::class, 'delete']);
 
 // 外观、插件、系统设置
 Router::get('/admin/themes', [ThemeController::class, 'index']);

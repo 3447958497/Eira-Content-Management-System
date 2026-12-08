@@ -144,6 +144,19 @@ final class Migrator
                     Database::run('ALTER TABLE `' . Database::table('posts') . '` ADD COLUMN `likes_count` ' . $type);
                 }
             },
+            4 => function (): void {
+                // 友情链接表：前台申请入 pending，后台审核后 approved；rejected 表示驳回
+                Schema::create('links', [
+                    'id' => 'id',
+                    'name' => 'string',
+                    'url' => 'string',
+                    'description' => 'text?',
+                    'email' => 'string?',
+                    'status' => 'string',
+                    'sort_order' => 'int',
+                    'created_at' => 'int',
+                ], [], ['status']);
+            },
         ];
     }
 
