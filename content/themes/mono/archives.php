@@ -45,7 +45,7 @@ foreach ($posts as $post) {
 }
 krsort($grouped); // 年份从新到旧
 
-$postUrl = static fn (array $post): string => '/archives/' . rawurlencode((string) $post['slug']) . '.html';
+$postUrl = static fn (array $post): string => '/posts/' . rawurlencode((string) $post['slug']);
 
 echo View::fetch('theme/header', [
     'pageTitle' => $pageTitle,

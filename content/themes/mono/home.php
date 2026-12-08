@@ -74,8 +74,8 @@ if ($categoryIds !== []) {
     }
 }
 
-// 文章固定链接：沿用系统的 /archives/{slug}.html 规则
-$postUrl = static fn (array $post): string => '/archives/' . rawurlencode((string) $post['slug']) . '.html';
+// 文章固定链接：/posts/{slug}
+$postUrl = static fn (array $post): string => '/posts/' . rawurlencode((string) $post['slug']);
 
 echo View::fetch('theme/header', [
     'pageTitle' => $pageTitle,

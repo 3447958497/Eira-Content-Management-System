@@ -26,7 +26,7 @@ function redirect(string $location, int $status = 302): never
 /** 当前系统版本 */
 function eira_version(): string
 {
-    return '1.0.4';
+    return '1.0.5';
 }
 
 /** 把时间戳格式化为日期时间，未设置时显示为 — */

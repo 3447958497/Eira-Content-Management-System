@@ -87,7 +87,7 @@ foreach ($comments as $c) {
 $rootComments = array_values(array_filter($comments, static fn (array $c): bool => (int) ($c['parent_id'] ?? 0) === 0));
 
 // 文章固定链接
-$postUrl = '/archives/' . rawurlencode((string) $post['slug']) . '.html';
+$postUrl = '/posts/' . rawurlencode((string) $post['slug']);
 
 echo View::fetch('theme/header', [
     'pageTitle' => $pageTitle,
