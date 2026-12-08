@@ -20,17 +20,28 @@ final class CommentController
     {
         $targetType = Request::post('target_type') === 'page' ? 'page' : 'post';
         $targetId = (int) Request::post('target_id');
-        $nickname = Request::post('nickname');
-        $email = Request::post('email');
-        $website = Request::post('website');
         $content = Request::post('content');
+
+        // 登录用户：自动填充昵称/邮箱/用户ID；访客：读表单
+        $authUser = \Eira\Core\Auth::user();
+        if ($authUser !== null) {
+            $userId = (int) $authUser['id'];
+            $nickname = (string) ($authUser['display_name'] ?? $authUser['username']);
+            $email = (string) ($authUser['email'] ?? '');
+            $website = '';
+        } else {
+            $userId = null;
+            $nickname = Request::post('nickname');
+            $email = Request::post('email');
+            $website = Request::post('website');
+        }
 
         // 校验：昵称与内容必填；设置要求时邮箱也必填
         if ($nickname === '' || $content === '') {
             Session::flash('error', '请填写昵称和评论内容');
             redirect(self::backUrl());
         }
-        if (Setting::get('require_name_email', '1') === '1' && $email === '') {
+        if ($authUser === null && Setting::get('require_name_email', '1') === '1' && $email === '') {
             Session::flash('error', '请填写邮箱地址');
             redirect(self::backUrl());
         }
@@ -75,7 +86,7 @@ final class CommentController
             'target_type' => $targetType,
             'target_id' => $targetId,
             'parent_id' => $parentId > 0 ? $parentId : null,
-            'user_id' => null,
+            'user_id' => $userId,
             'nickname' => $nickname,
             'email' => $email,
             'website' => $website,

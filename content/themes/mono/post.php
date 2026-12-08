@@ -172,14 +172,18 @@ echo View::fetch('theme/header', [
         </div>
       <?php else: ?>
         <?php
-        // 单条评论卡片的渲染闭包（含子回复）
-        $renderComment = static function (array $c, bool $isReply = false) use (&$renderComment, $childrenMap): void {
+        // 单条评论卡片的渲染闭包（含子回复），$depth 为嵌套深度（0=顶层）
+        $renderComment = static function (array $c, int $depth = 0) use (&$renderComment, $childrenMap): void {
             $badge = Badge::forComment($c);
             $nickname = (string) $c['nickname'];
             $email = (string) ($c['email'] ?? '');
             $avatarUrl = $email !== '' ? eira_avatar_url($email, 56) : '';
+            // 缩进：每层用标准 Tailwind 间距，最多缩进 4 层；第 5 层及以后平级显示
+            $indentMap = [0 => '', 1 => 'sm:ml-9', 2 => 'sm:ml-12', 3 => 'sm:ml-16', 4 => 'sm:ml-16'];
+            $indentClass = $indentMap[min($depth, 4)];
+            $isReply = $depth > 0;
             ?>
-          <div class="comment-card p-4 sm:p-5 rounded-2xl bg-white border border-[#EAEAEA] space-y-2.5 <?= $isReply ? 'ml-0 sm:ml-9 border-dashed' : '' ?> transition">
+          <div class="comment-card p-4 sm:p-5 rounded-2xl bg-white border border-[#EAEAEA] space-y-2.5 <?= $indentClass ?><?= $isReply ? ' border-dashed' : '' ?> transition">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <!-- WeAvatar 头像（QQ 邮箱自动取 QQ 头像） -->
@@ -199,10 +203,8 @@ echo View::fetch('theme/header', [
               </div>
               <div class="flex items-center gap-2.5 shrink-0">
                 <time class="text-[11px] font-mono text-zinc-400"><?= e(eira_date(isset($c['created_at']) ? (int) $c['created_at'] : null, 'Y-m-d H:i')) ?></time>
-                <!-- 回复按钮（只有顶层评论显示，访客可回复） -->
-                <?php if (!$isReply): ?>
-                  <button type="button" onclick='replyTo(<?= (int) $c['id'] ?>, <?= htmlspecialchars(json_encode($nickname, JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>, this)' class="text-[11px] text-zinc-400 hover:text-zinc-700">回复</button>
-                <?php endif; ?>
+                <!-- 每条评论都可回复（含子评论） -->
+                <button type="button" onclick='replyTo(<?= (int) $c['id'] ?>, <?= htmlspecialchars(json_encode($nickname, JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>, this)' class="text-[11px] text-zinc-400 hover:text-zinc-700">回复</button>
               </div>
             </div>
 
@@ -210,16 +212,16 @@ echo View::fetch('theme/header', [
               <p class="text-xs sm:text-[13px] text-zinc-700 leading-relaxed break-words whitespace-pre-wrap"><?= e($c['content']) ?></p>
             </div>
 
-            <!-- 子回复（博主回复等） -->
+            <!-- 子回复（深度递增，超过 5 级后平级显示） -->
             <?php foreach (($childrenMap[(int) $c['id']] ?? []) as $child): ?>
-              <?php $renderComment($child, true); ?>
+              <?php $renderComment($child, $depth + 1); ?>
             <?php endforeach; ?>
           </div>
         <?php };
         ?>
 
         <?php foreach ($rootComments as $c): ?>
-          <?php $renderComment($c, false); ?>
+          <?php $renderComment($c, 0); ?>
         <?php endforeach; ?>
       <?php endif; ?>
     </div>
@@ -268,14 +270,15 @@ echo View::fetch('theme/header', [
         <button type="button" id="cancel-reply" class="hidden text-[11px] text-zinc-400 hover:text-zinc-700">取消回复</button>
       </div>
 
+      <?php if ($authUser === null): ?>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="sr-only" for="cmt-nickname">昵称（必填）</label>
-          <input id="cmt-nickname" type="text" name="nickname" required placeholder="你的昵称 *" value="<?= e($authUser['display_name'] ?? $authUser['username'] ?? '') ?>" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" />
+          <input id="cmt-nickname" type="text" name="nickname" required placeholder="你的昵称 *" value="" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" />
         </div>
         <div>
           <label class="sr-only" for="cmt-email">邮箱（必填）</label>
-          <input id="cmt-email" type="email" name="email" required placeholder="电子邮箱 *（用于匹配头衔）" value="<?= e($authUser['email'] ?? '') ?>" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" />
+          <input id="cmt-email" type="email" name="email" required placeholder="电子邮箱 *（用于匹配头衔）" value="" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" />
         </div>
       </div>
 
@@ -283,6 +286,13 @@ echo View::fetch('theme/header', [
         <label class="sr-only" for="cmt-website">网站（可选）</label>
         <input id="cmt-website" type="url" name="website" placeholder="个人网站（可选）" class="w-full h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" />
       </div>
+      <?php else: ?>
+      <!-- 登录用户：隐藏昵称/邮箱/网址，后端自动填充 -->
+      <input type="hidden" name="nickname" value="<?= e($authUser['display_name'] ?? $authUser['username'] ?? '') ?>" />
+      <input type="hidden" name="email" value="<?= e($authUser['email'] ?? '') ?>" />
+      <input type="hidden" name="website" value="" />
+      <div class="text-[11px] text-zinc-400">以 <span class="text-zinc-600 font-medium"><?= e($authUser['display_name'] ?? $authUser['username']) ?></span> 的身份发表评论</div>
+      <?php endif; ?>
 
       <div>
         <label class="sr-only" for="cmt-content">评论正文</label>

@@ -53,9 +53,42 @@ final class Badge extends Model
                 if ($count >= (int) $badge['rule_value']) {
                     return $badge;
                 }
+            } elseif ($type === 'old_friend') {
+                // 老朋友：邮箱必须匹配已批准友链站长邮箱，且该邮箱评论数 >= rule_value（默认20）
+                $email = strtolower(trim((string) $comment['email']));
+                if ($email !== '') {
+                    $linkedEmails = self::approvedLinkEmails();
+                    if (in_array($email, $linkedEmails, true)) {
+                        $count = (int) Database::fetchValue(
+                            'SELECT COUNT(*) FROM `' . Database::table('comments') . '` WHERE LOWER(`email`) = ? AND `status` = ?',
+                            [$email, 'approved']
+                        );
+                        if ($count >= (int) $badge['rule_value']) {
+                            return $badge;
+                        }
+                    }
+                }
             }
         }
 
         return $fallback;
+    }
+
+    /** 已批准友链的站长邮箱集合（小写，去重） */
+    private static function approvedLinkEmails(): array
+    {
+        static $cache = null;
+        if ($cache !== null) {
+            return $cache;
+        }
+        $rows = Database::fetchAll(
+            'SELECT `email` FROM `' . Database::table('links') . '` WHERE `status` = ? AND `email` IS NOT NULL AND `email` <> ?',
+            ['approved', '']
+        );
+        $cache = [];
+        foreach ($rows as $row) {
+            $cache[] = strtolower(trim((string) $row['email']));
+        }
+        return $cache;
     }
 }

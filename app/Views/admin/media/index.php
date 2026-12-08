@@ -19,39 +19,38 @@ $pageActions = '<button type="button" onclick="document.getElementById(\'media-u
       <?php if ($attachments === []): ?>
         <div class="py-14 text-center text-xs text-zinc-400">附件库还是空的，点击"+ 上传附件"上传第一个文件。</div>
       <?php else: ?>
-        <!-- 批量操作工具栏 -->
-        <div id="bulk-toolbar" class="hidden items-center justify-between p-2.5 rounded-xl bg-zinc-900 text-white text-xs">
-          <span id="bulk-count">已选 0 项</span>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="copySelectedUrls()" class="h-7 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-[11px]">批量复制外链</button>
+        <!-- 批量操作工具栏（浮层样式，选中后从顶部滑入） -->
+        <div id="bulk-toolbar" class="hidden items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-zinc-900 text-white text-xs shadow-lg shadow-zinc-900/20 border border-zinc-700">
+          <div class="flex items-center gap-3 shrink-0">
+            <span id="bulk-count" class="font-medium">已选 0 项</span>
+            <span class="text-zinc-500">|</span>
+            <label class="flex items-center gap-1.5 cursor-pointer text-zinc-300 hover:text-white">
+              <input type="checkbox" id="media-select-all" onchange="toggleSelectAll(this)" class="w-3.5 h-3.5 rounded border-zinc-600 bg-zinc-800 text-white focus:ring-0" />
+              全选
+            </label>
+            <button type="button" onclick="invertSelection()" class="text-zinc-300 hover:text-white">反选</button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap justify-end">
+            <button type="button" onclick="copySelectedUrls()" class="h-8 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] transition">复制外链</button>
             <form method="post" action="/admin/media/batch-compress" onsubmit="return confirm('确定压缩选中的图片？超限图片将等比缩小。')" class="shrink-0">
               <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
               <div class="bulk-ids-container"></div>
-              <button type="submit" class="h-7 px-3 rounded-lg bg-blue-500/30 hover:bg-blue-500/50 text-[11px]">压缩图片</button>
+              <button type="submit" class="h-8 px-3 rounded-lg bg-blue-500/30 hover:bg-blue-500/50 text-[11px] transition">压缩图片</button>
             </form>
             <form method="post" action="/admin/media/batch-convert-webp" onsubmit="return confirm('确定将选中的 JPG/PNG 转为 WebP？原文件将被替换。')" class="shrink-0">
               <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
               <div class="bulk-ids-container"></div>
-              <button type="submit" class="h-7 px-3 rounded-lg bg-green-500/30 hover:bg-green-500/50 text-[11px]">转 WebP</button>
+              <button type="submit" class="h-8 px-3 rounded-lg bg-green-500/30 hover:bg-green-500/50 text-[11px] transition">转 WebP</button>
             </form>
             <form method="post" action="/admin/media/batch-delete" onsubmit="return confirm('确定删除选中的附件？删除后无法恢复。')" class="shrink-0">
               <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
               <div class="bulk-ids-container"></div>
-              <button type="submit" class="h-7 px-3 rounded-lg bg-rose-500/30 hover:bg-rose-500/50 text-[11px]">批量删除</button>
+              <button type="submit" class="h-8 px-3 rounded-lg bg-rose-500/30 hover:bg-rose-500/50 text-[11px] transition">删除</button>
             </form>
           </div>
         </div>
 
-        <!-- 全选 / 反选 -->
-        <div class="flex items-center gap-3 text-[11px] text-zinc-500">
-          <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" id="select-all" onchange="toggleSelectAll(this)" class="rounded border-[#EAEAEA]" />
-            全选
-          </label>
-          <button type="button" onclick="invertSelection()" class="text-zinc-400 hover:text-zinc-700">反选</button>
-        </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
           <?php foreach ($attachments as $item): ?>
             <?php
             $mime = (string) $item['mime_type'];
@@ -158,11 +157,22 @@ $pageActions = '<button type="button" onclick="document.getElementById(\'media-u
       <!-- 命名规则 -->
       <div>
         <label class="block text-xs font-medium text-zinc-700 mb-1.5">文件命名规则</label>
-        <select name="naming_rule" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:border-zinc-400">
-          <option value="original" <?= ($mediaSettings['naming_rule'] ?? 'original') === 'original' ? 'selected' : '' ?>>保留原文件名</option>
-          <option value="hash" <?= ($mediaSettings['naming_rule'] ?? '') === 'hash' ? 'selected' : '' ?>>随机哈希重命名</option>
-          <option value="date" <?= ($mediaSettings['naming_rule'] ?? '') === 'date' ? 'selected' : '' ?>>按日期路径存放</option>
+        <select name="naming_rule" id="naming-rule-select" onchange="toggleNamingTemplate()" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:border-zinc-400">
+          <option value="hash" <?= ($mediaSettings['naming_rule'] ?? 'hash') === 'hash' ? 'selected' : '' ?>>随机哈希（默认）</option>
+          <option value="original" <?= ($mediaSettings['naming_rule'] ?? '') === 'original' ? 'selected' : '' ?>>保留原文件名</option>
+          <option value="date" <?= ($mediaSettings['naming_rule'] ?? '') === 'date' ? 'selected' : '' ?>>按日期路径</option>
+          <option value="custom" <?= ($mediaSettings['naming_rule'] ?? '') === 'custom' ? 'selected' : '' ?>>自定义模板</option>
         </select>
+      </div>
+
+      <!-- 自定义命名模板（仅当规则为 custom 时显示） -->
+      <div id="naming-template-wrap" class="hidden">
+        <label class="block text-xs font-medium text-zinc-700 mb-1.5">自定义模板</label>
+        <input type="text" name="naming_template" value="<?= e((string) ($mediaSettings['naming_template'] ?? '{y}/{m}/{rand}')) ?>" placeholder="{y}/{m}/{rand}" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 font-mono focus:outline-none focus:border-zinc-400" />
+        <p class="text-[10px] text-zinc-400 mt-1 leading-relaxed">
+          可用占位符：<code>{y}</code>年 <code>{m}</code>月 <code>{d}</code>日 <code>{time}</code>时间戳 <code>{rand}</code>随机串 <code>{original}</code>原文件名<br />
+          例：<code>{y}/{m}/{original}-{time}</code>
+        </p>
       </div>
 
       <button type="submit" class="w-full h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">保存附件库设置</button>
@@ -193,8 +203,8 @@ $pageActions = '<button type="button" onclick="document.getElementById(\'media-u
   <button type="button" id="lightbox-prev" onclick="navLightbox(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-4xl w-14 h-14 flex items-center justify-center rounded-full hover:bg-white/10 transition z-10">‹</button>
   <button type="button" id="lightbox-next" onclick="navLightbox(1)" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-4xl w-14 h-14 flex items-center justify-center rounded-full hover:bg-white/10 transition z-10">›</button>
 
-  <div class="max-w-5xl max-h-full flex flex-col items-center gap-4 px-4" onclick="event.stopPropagation()">
-    <div id="lightbox-content" class="max-w-full max-h-[80vh] flex items-center justify-center bg-black rounded-xl overflow-hidden">
+  <div class="max-w-6xl w-full max-h-full flex flex-col items-center gap-4 px-4" onclick="event.stopPropagation()">
+    <div id="lightbox-content" class="w-full max-h-[82vh] flex items-center justify-center bg-black rounded-xl overflow-hidden">
       <!-- 动态填充 -->
     </div>
     <div class="text-white/80 text-xs text-center space-y-1">
@@ -205,6 +215,13 @@ $pageActions = '<button type="button" onclick="document.getElementById(\'media-u
 </div>
 
 <script>
+function toggleNamingTemplate() {
+  const rule = document.getElementById('naming-rule-select').value;
+  document.getElementById('naming-template-wrap').classList.toggle('hidden', rule !== 'custom');
+}
+// 页面加载时初始化
+toggleNamingTemplate();
+
 function showUploadOverlay(fileCount) {
   const overlay = document.getElementById('upload-overlay');
   document.getElementById('upload-overlay-text').textContent = '正在上传 ' + fileCount + ' 个文件，请稍候…';
@@ -298,9 +315,9 @@ function renderLightbox() {
   document.getElementById('lightbox-size').textContent = item.size;
 
   if (item.type === 'image') {
-    content.innerHTML = '<img src="' + item.url + '" class="max-w-full max-h-[80vh] object-contain" style="max-width:100%; max-height:80vh;" />';
+    content.innerHTML = '<img src="' + item.url + '" style="max-width:100%; max-height:82vh; width:auto; height:auto; object-contain;" />';
   } else if (item.type === 'video') {
-    content.innerHTML = '<video src="' + item.url + '" controls autoplay class="max-w-full max-h-[80vh]"></video>';
+    content.innerHTML = '<video src="' + item.url + '" controls autoplay style="max-width:100%; max-height:82vh;" class="w-full"></video>';
   } else {
     content.innerHTML = '<div class="text-white/60 text-sm text-center p-8">此类型不支持预览<br><a href="' + item.url + '" target="_blank" class="text-white underline mt-2 inline-block">在新窗口打开</a></div>';
   }

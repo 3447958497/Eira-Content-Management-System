@@ -38,6 +38,11 @@ $tabs = [
           <option value="delete">批量删除</option>
         </select>
         <button type="submit" onclick="return confirm('确定对勾选的评论执行操作？')" class="h-8 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800">应用</button>
+        <label class="flex items-center gap-1.5 text-[11px] text-zinc-500 cursor-pointer">
+          <input type="checkbox" id="comment-select-all" onchange="toggleCommentSelectAll(this)" class="w-3.5 h-3.5 rounded border-zinc-300 text-zinc-900 focus:ring-0" />
+          全选
+        </label>
+        <button type="button" onclick="invertCommentSelection()" class="text-[11px] text-zinc-400 hover:text-zinc-700">反选</button>
         <span class="text-[11px] text-zinc-400">勾选评论后批量操作</span>
       </div>
     </form>
@@ -194,5 +199,13 @@ $tabs = [
 
   function closeReplyModal() {
     document.getElementById('reply-modal').classList.add('hidden');
+  }
+
+  // 评论批量全选/反选
+  function toggleCommentSelectAll(master) {
+    document.querySelectorAll('input[name="ids[]"][form="bulk-form"]').forEach(cb => { cb.checked = master.checked; });
+  }
+  function invertCommentSelection() {
+    document.querySelectorAll('input[name="ids[]"][form="bulk-form"]').forEach(cb => { cb.checked = !cb.checked; });
   }
 </script>

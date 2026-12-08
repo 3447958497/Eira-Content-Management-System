@@ -151,27 +151,65 @@ final class MediaController extends Controller
             }
         }
 
-        // 保存到 content/uploads/年/月/，文件名随机生成，不沿用原始文件名
+        // 保存到 content/uploads/ 下，文件名按命名规则生成
+        $settings = FrontMediaController::settings();
+        $namingRule = (string) ($settings['naming_rule'] ?? 'hash');
+        $namingTemplate = (string) ($settings['naming_template'] ?? '');
+
+        // 解析命名模板中的占位符，生成相对路径（含目录）
         $month = date('Y/m');
-        $dir = eira_path('content/uploads/' . $month);
+        $originalBase = pathinfo($file['name'], PATHINFO_FILENAME);
+        $random = bin2hex(random_bytes(8));
+
+        $placeholders = [
+            '{y}' => date('Y'),
+            '{m}' => date('m'),
+            '{d}' => date('d'),
+            '{time}' => (string) time(),
+            '{rand}' => $random,
+            '{original}' => preg_replace('/[^\w\x-\x{80}-\x{ffff}]+/u', '-', $originalBase),
+        ];
+
+        if ($namingRule === 'custom' && $namingTemplate !== '') {
+            // 自定义模板：如 {y}/{m}/{rand} 或 {original}-{time}
+            $relPath = strtr($namingTemplate, $placeholders);
+            $relPath = trim($relPath, '/');
+            // 追加扩展名
+            if (!str_ends_with(strtolower($relPath), '.' . $extension)) {
+                $relPath .= '.' . $extension;
+            }
+        } elseif ($namingRule === 'original') {
+            // 保留原文件名，放日期目录下避免重名
+            $relPath = $month . '/' . ($placeholders['{original}'] !== '' ? $placeholders['{original}'] : $random) . '.' . $extension;
+        } elseif ($namingRule === 'date') {
+            // 按日期路径，文件名随机
+            $relPath = $month . '/' . $random . '.' . $extension;
+        } else {
+            // hash（默认）
+            $relPath = $month . '/' . $random . '.' . $extension;
+        }
+
+        // 规范化路径，防目录穿越
+        $relPath = ltrim(preg_replace('#/{2,}#', '/', $relPath), '/');
+        $dir = eira_path('content/uploads/' . dirname($relPath));
         if (!is_dir($dir)) {
             @mkdir($dir, 0755, true);
         }
-        $filename = bin2hex(random_bytes(8)) . '.' . $extension;
-        if (!@move_uploaded_file($file['tmp_name'], $dir . '/' . $filename)) {
+        $filename = basename($relPath);
+        if (!@move_uploaded_file($file['tmp_name'], eira_path('content/uploads/' . $relPath))) {
             return '保存文件失败';
         }
 
         // 图片上传成功后生成 200px 缩略图（不超过 200x200，保持比例）
         $thumbPath = null;
         if ($allowed[$extension] === 'image' && $width !== null && $height !== null) {
-            $thumbPath = self::makeThumbnail($dir . '/' . $filename, $extension, $width, $height, $dir);
+            $thumbPath = self::makeThumbnail(eira_path('content/uploads/' . $relPath), $extension, $width, $height, $dir);
         }
 
         Attachment::create([
             'user_id' => $userId,
             'filename' => mb_strcut($file['name'], 0, 255),
-            'path' => $month . '/' . $filename,
+            'path' => $relPath,
             'mime_type' => $mime,
             'size' => $file['size'],
             'width' => $width,
@@ -492,7 +530,8 @@ final class MediaController extends Controller
         $maxSizeMb = (int) Request::post('max_size_mb', 20);
         $imageMaxWidth = (int) Request::post('image_max_width', 1920);
         $convertWebp = Request::post('convert_webp') === '1';
-        $namingRule = Request::post('naming_rule', 'original');
+        $namingRule = Request::post('naming_rule', 'hash');
+        $namingTemplate = trim((string) Request::post('naming_template', ''));
 
         if ($allowedExt === '') {
             $this->redirectBack('允许的扩展名不能为空', '/admin/media', 'error');
@@ -503,8 +542,17 @@ final class MediaController extends Controller
         if ($imageMaxWidth < 100 || $imageMaxWidth > 10000) {
             $this->redirectBack('图片最大宽度必须在 100 ~ 10000 像素之间', '/admin/media', 'error');
         }
-        if (!in_array($namingRule, ['original', 'hash', 'date'], true)) {
-            $namingRule = 'original';
+        if (!in_array($namingRule, ['hash', 'original', 'date', 'custom'], true)) {
+            $namingRule = 'hash';
+        }
+        // 自定义模板基本安全校验：禁止目录穿越
+        if ($namingRule === 'custom') {
+            if ($namingTemplate === '') {
+                $this->redirectBack('自定义命名模板不能为空', '/admin/media', 'error');
+            }
+            if (str_contains($namingTemplate, '..') || str_starts_with($namingTemplate, '/')) {
+                $this->redirectBack('自定义模板不能包含 .. 或以 / 开头', '/admin/media', 'error');
+            }
         }
 
         $settings = [
@@ -513,6 +561,7 @@ final class MediaController extends Controller
             'image_max_width' => $imageMaxWidth,
             'convert_webp' => $convertWebp,
             'naming_rule' => $namingRule,
+            'naming_template' => $namingTemplate,
         ];
 
         \Eira\Models\Setting::set('media_settings', json_encode($settings, JSON_UNESCAPED_SLASHES));

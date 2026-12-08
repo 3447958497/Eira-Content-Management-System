@@ -285,6 +285,7 @@ final class CommentController extends Controller
             'email' => '邮箱为 ' . $value . ' 的评论者',
             'website' => '留言时填写了个人站点的评论者',
             'comments_gte' => '已有 ' . $value . ' 条以上被批准评论的邮箱',
+            'old_friend' => '邮箱匹配已批准友链站长，且评论数 ≥ ' . $value . ' 条',
             'default' => '以上规则都不匹配的访客',
             default => '自定义规则',
         };
