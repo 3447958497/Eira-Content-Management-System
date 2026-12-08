@@ -1,0 +1,47 @@
+name: Create Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Extract changelog
+        id: changelog
+        run: |
+          TAG_NAME=${GITHUB_REF#refs/tags/}
+          # 从开发大纲中提取该版本的变更说明
+          if [ -f "Eira开发优化大纲.md" ]; then
+            # 提取版本标题和详细变更
+            BODY=$(awk -v tag="$TAG_NAME" '
+              $0 ~ "### " tag " 详细变更" {found=1; next}
+              found && /^### / {exit}
+              found {print}
+            ' "Eira开发优化大纲.md")
+            if [ -z "$BODY" ]; then
+              BODY="版本 ${TAG_NAME} 的发布。"
+            fi
+          else
+            BODY="版本 ${TAG_NAME} 的发布。"
+          fi
+          # 输出到 GitHub Actions
+          echo "body<<EOF" >> $GITHUB_OUTPUT
+          echo "$BODY" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Eira ${{ github.ref_name }}
+          body: ${{ steps.changelog.outputs.body }}
+          draft: false
+          prerelease: false
