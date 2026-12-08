@@ -56,6 +56,10 @@ $customFieldRow = function (string $key, string $value): string {
             <button type="button" onclick="insertMd('> 引用段落\n')" class="h-8 px-2.5 rounded-lg hover:bg-white text-xs text-zinc-700 shrink-0">引用</button>
             <button type="button" onclick="insertMd('```js\n// 代码块\n```\n')" class="flex items-center justify-center h-8 px-2.5 rounded-lg hover:bg-white text-xs font-mono text-zinc-700 shrink-0">代码</button>
             <button type="button" onclick="insertMd('[链接名称](https://)')" class="flex items-center justify-center h-8 px-2.5 rounded-lg hover:bg-white text-xs text-zinc-700 shrink-0">链接</button>
+            <button type="button" onclick="insertMd('![图片描述](https://)')" class="flex items-center justify-center h-8 px-2.5 rounded-lg hover:bg-white text-xs text-zinc-700 shrink-0">图片</button>
+            <button type="button" onclick="insertMd('- 列表项\n')" class="flex items-center justify-center h-8 px-2.5 rounded-lg hover:bg-white text-xs text-zinc-700 shrink-0">列表</button>
+            <button type="button" onclick="insertMd('1. 有序列表\n')" class="flex items-center justify-center h-8 px-2.5 rounded-lg hover:bg-white text-xs text-zinc-700 shrink-0">1.</button>
+            <button type="button" onclick="insertMd('\n---\n')" class="flex items-center justify-center h-8 px-2.5 rounded-lg hover:bg-white text-xs text-zinc-700 shrink-0">—</button>
           </div>
 
           <!-- 桌面端：分栏预览开关 -->
