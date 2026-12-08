@@ -19,7 +19,7 @@ final class DashboardController extends Controller
 {
     public function index(): string
     {
-        Auth::requireLogin();
+        $this->guardView();
 
         // 最近 5 条非垃圾评论，同时带出所在文章（或独立页面）的标题
         $comments = Database::fetchAll(

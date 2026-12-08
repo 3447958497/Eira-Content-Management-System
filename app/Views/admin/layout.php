@@ -4,12 +4,45 @@
  * $content 页面内容；$pageTitle、$pageSubtitle 标题栏文字；$nav 当前所在的菜单项标识；
  * $pageActions 标题栏右侧的操作按钮（HTML）
  */
-$navGroups = [
+$roleLabels = ['admin' => '管理员 · Administrator', 'contributor' => '贡献者 · Contributor', 'subscriber' => '订阅者 · Subscriber'];
+$currentRole = $authUser['role'] ?? 'admin';
+// 角色白名单：哪些菜单项对哪些角色可见（默认对所有非订阅者角色可见，下方表逐条覆盖）
+$navVisibility = [
+    'dashboard' => ['admin'],
+    'posts' => ['admin', 'contributor'],
+    'write' => ['admin', 'contributor'],
+    'pages' => ['admin'],
+    'taxonomies' => ['admin'],
+    'comments' => ['admin'],
+    'links' => ['admin'],
+    'media' => ['admin', 'contributor'],
+    'themes' => ['admin'],
+    'plugins' => ['admin'],
+    'settings' => ['admin', 'contributor'],
+    'users' => ['admin'],
+    'import' => ['admin'],
+];
+$allNavGroups = [
     '概览' => [['dashboard', '控制台', '/admin']],
     '内容创作' => [['posts', '所有文章', '/admin/posts'], ['write', '撰写文章', '/admin/posts/write'], ['pages', '独立页面', '/admin/pages'], ['taxonomies', '分类与标签', '/admin/taxonomies']],
     '社区与资源' => [['comments', '评论管理', '/admin/comments'], ['links', '友链管理', '/admin/links'], ['media', '附件库', '/admin/media']],
     '外观与系统' => [['themes', '外观', '/admin/themes'], ['plugins', '插件管理', '/admin/plugins'], ['settings', '系统设置', '/admin/settings'], ['users', '用户管理', '/admin/users'], ['import', '数据导入', '/admin/import']],
 ];
+// 按当前角色过滤：只保留可见项，整组为空的去掉
+$navGroups = [];
+foreach ($allNavGroups as $groupTitle => $items) {
+    $visible = [];
+    foreach ($items as $item) {
+        [$id] = $item;
+        $allowed = $navVisibility[$id] ?? ['admin', 'contributor'];
+        if (in_array($currentRole, $allowed, true)) {
+            $visible[] = $item;
+        }
+    }
+    if ($visible !== []) {
+        $navGroups[$groupTitle] = $visible;
+    }
+}
 $pendingComments = Eira\Models\Comment::count(['status' => 'pending']);
 $icons = [
     'dashboard' => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
@@ -26,7 +59,6 @@ $icons = [
     'import' => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
     'users' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.74"/>',
 ];
-$roleLabels = ['admin' => '管理员 · Administrator'];
 $displayName = $authUser['display_name'] ?? '';
 ?>
 <!DOCTYPE html>

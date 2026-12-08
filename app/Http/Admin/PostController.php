@@ -22,10 +22,10 @@ use Eira\Models\Tag;
 /** 文章：列表、撰写与编辑、预览、置顶、删除 */
 final class PostController extends Controller
 {
-    /** 文章列表：按状态、分类、关键词、标签筛选 */
+    /** 文章列表：按状态、分类、关键词、标签筛选；贡献者只看到自己的文章 */
     public function index(): string
     {
-        Auth::requireLogin();
+        $this->guardView();
 
         $status = Request::query('status');
         if (!in_array($status, ['published', 'draft'], true)) {
@@ -43,6 +43,11 @@ final class PostController extends Controller
             . ' LEFT JOIN `' . Database::table('tags') . '` t ON t.`id` = pt.`tag_id`';
         $where = [];
         $params = [];
+        // 贡献者只能查看自己撰写的文章
+        if (Auth::isContributor()) {
+            $where[] = 'p.`user_id` = ?';
+            $params[] = (int) (Auth::user()['id'] ?? 0);
+        }
         if ($status !== '') {
             $where[] = 'p.`status` = ?';
             $params[] = $status;
@@ -128,21 +133,25 @@ final class PostController extends Controller
     /** 撰写新文章 */
     public function create(): string
     {
-        Auth::requireLogin();
+        $this->guardView();
 
         return $this->renderEditor(null);
     }
 
-    /** 编辑已有文章 */
+    /** 编辑已有文章：贡献者仅能编辑自己撰写的文章 */
     public function edit(array $params): string
     {
-        Auth::requireLogin();
+        $this->guardView();
 
         $post = Post::find((int) ($params['id'] ?? 0));
         if ($post === null) {
             http_response_code(404);
 
             return View::render('errors/404', ['title' => '文章不存在', 'message' => '这篇文章不存在或已被删除。']);
+        }
+        if (Auth::isContributor() && (int) $post['user_id'] !== (int) (Auth::user()['id'] ?? 0)) {
+            Session::flash('error', '贡献者仅可编辑自己撰写的文章。');
+            redirect('/admin/posts');
         }
 
         return $this->renderEditor($post);
@@ -184,7 +193,7 @@ final class PostController extends Controller
         ]);
     }
 
-    /** 保存文章：新建或更新 */
+    /** 保存文章：新建或更新；贡献者越权修改他人文章时拦截 */
     public function store(): never
     {
         $this->guard();
@@ -193,6 +202,10 @@ final class PostController extends Controller
         $post = $id > 0 ? Post::find($id) : null;
         if ($id > 0 && $post === null) {
             $this->redirectBack('文章不存在或已被删除', '/admin/posts', 'error');
+        }
+        // 贡献者只可更新自己撰写的文章
+        if ($post !== null && Auth::isContributor() && (int) $post['user_id'] !== (int) (Auth::user()['id'] ?? 0)) {
+            $this->redirectBack('贡献者仅可编辑自己撰写的文章', '/admin/posts', 'error');
         }
 
         $title = Request::post('title');
@@ -282,7 +295,7 @@ final class PostController extends Controller
     /** 正文预览：把 Markdown 转成 HTML，以 JSON 返回给编辑器 */
     public function preview(): never
     {
-        Auth::requireLogin();
+        $this->guardView();
 
         header('Content-Type: application/json; charset=utf-8');
 
@@ -307,13 +320,17 @@ final class PostController extends Controller
         if ($post === null) {
             $this->redirectBack('文章不存在或已被删除', '/admin/posts', 'error');
         }
+        // 置顶、删除等批量操作越权校验：贡献者仅可操作自己的文章
+        if (Auth::isContributor() && (int) $post['user_id'] !== (int) (Auth::user()['id'] ?? 0)) {
+            $this->redirectBack('贡献者仅可管理自己撰写的文章', '/admin/posts', 'error');
+        }
         $pinned = empty($post['is_pinned']);
         Post::update((int) $post['id'], ['is_pinned' => $pinned ? 1 : 0]);
 
         $this->redirectBack($pinned ? '文章已置顶' : '已取消置顶', '/admin/posts');
     }
 
-    /** 批量删除勾选的文章 */
+    /** 批量删除勾选的文章；贡献者只能删除自己的文章 */
     public function bulkDelete(): never
     {
         $this->guard();
@@ -325,18 +342,32 @@ final class PostController extends Controller
         if ($ids === []) {
             $this->redirectBack('请先选择要删除的文章', '/admin/posts', 'error');
         }
+        if (Auth::isContributor()) {
+            $owned = Database::fetchAll(
+                'SELECT `id` FROM `' . Database::table('posts') . '` WHERE `id` IN (' . implode(', ', array_fill(0, count($ids), '?')) . ') AND `user_id` = ?',
+                array_merge($ids, [(int) (Auth::user()['id'] ?? 0)])
+            );
+            $ids = array_map('intval', array_column($owned, 'id'));
+            if ($ids === []) {
+                $this->redirectBack('贡献者仅可删除自己撰写的文章', '/admin/posts', 'error');
+            }
+        }
 
         $this->redirectBack('已删除 ' . self::deletePosts($ids) . ' 篇文章', '/admin/posts');
     }
 
-    /** 删除一篇文章 */
+    /** 删除一篇文章；贡献者只能删除自己的文章 */
     public function delete(array $params): never
     {
         $this->guard();
 
         $id = (int) ($params['id'] ?? 0);
-        if (Post::find($id) === null) {
+        $post = Post::find($id);
+        if ($post === null) {
             $this->redirectBack('文章不存在或已被删除', '/admin/posts', 'error');
+        }
+        if (Auth::isContributor() && (int) $post['user_id'] !== (int) (Auth::user()['id'] ?? 0)) {
+            $this->redirectBack('贡献者仅可删除自己撰写的文章', '/admin/posts', 'error');
         }
         self::deletePosts([$id]);
 

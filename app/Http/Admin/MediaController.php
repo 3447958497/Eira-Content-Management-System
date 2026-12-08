@@ -17,7 +17,7 @@ final class MediaController extends Controller
 {
     public function index(): string
     {
-        Auth::requireLogin();
+        $this->guardView();
 
         // 分页
         $total = (int) Attachment::count();

@@ -15,7 +15,7 @@ final class ThemeController extends Controller
 {
     public function index(): string
     {
-        Auth::requireLogin();
+        $this->requireAdmin();
 
         return View::render('admin/themes/index', [
             'themes' => Extension::themes(),

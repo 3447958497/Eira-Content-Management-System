@@ -16,7 +16,7 @@ final class CategoryController extends Controller
 {
     public function index(): string
     {
-        Auth::requireLogin();
+        $this->requireAdmin();
 
         $categories = Category::where([], '`sort_order` ASC, `id` ASC');
 

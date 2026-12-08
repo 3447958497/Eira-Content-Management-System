@@ -15,7 +15,7 @@ final class LinkController extends Controller
 {
     public function index(): string
     {
-        Auth::requireLogin();
+        $this->requireAdmin();
 
         $status = Request::query('status');
         $conditions = [];

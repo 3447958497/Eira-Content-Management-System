@@ -15,7 +15,7 @@ final class SettingController extends Controller
 {
     public function index(): string
     {
-        Auth::requireLogin();
+        $this->guardView();
 
         return View::render('admin/settings/index', [
             'settings' => [

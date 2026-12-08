@@ -19,8 +19,11 @@ $pageTitle = '注册';
       <p class="text-xs text-zinc-500 mt-1">注册后可以发表评论</p>
     </div>
 
-    <?php if ($flash = \Eira\Core\Session::pullFlash('error')): ?>
-      <div class="mb-4 p-3 rounded-xl bg-rose-50 text-rose-700 text-xs"><?= e($flash) ?></div>
+    <?php if (!empty($flash['error'])): ?>
+      <div class="mb-4 p-3 rounded-xl bg-rose-50 text-rose-700 text-xs"><?= e($flash['error']) ?></div>
+    <?php endif; ?>
+    <?php if (!empty($flash['success'])): ?>
+      <div class="mb-4 p-3 rounded-xl bg-emerald-50 text-emerald-700 text-xs"><?= e($flash['success']) ?></div>
     <?php endif; ?>
 
     <form method="post" action="/register" class="space-y-4">

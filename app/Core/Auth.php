@@ -37,6 +37,34 @@ final class Auth
         return self::user() !== null;
     }
 
+    /** 当前用户角色，未登录返回 null */
+    public static function role(): ?string
+    {
+        $user = self::user();
+        return $user['role'] ?? null;
+    }
+
+    public static function isAdmin(): bool
+    {
+        return self::role() === 'admin';
+    }
+
+    public static function isContributor(): bool
+    {
+        return self::role() === 'contributor';
+    }
+
+    public static function isSubscriber(): bool
+    {
+        return self::role() === 'subscriber';
+    }
+
+    /** 贡献者或更高（可进入后台发布文章） */
+    public static function canPublish(): bool
+    {
+        return in_array(self::role(), ['admin', 'contributor'], true);
+    }
+
     /** 未登录时跳转到登录页 */
     public static function requireLogin(): void
     {

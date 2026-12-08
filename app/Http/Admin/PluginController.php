@@ -14,7 +14,7 @@ final class PluginController extends Controller
 {
     public function index(): string
     {
-        Auth::requireLogin();
+        $this->requireAdmin();
 
         return View::render('admin/plugins/index', [
             'plugins' => Extension::plugins(),

@@ -16,7 +16,7 @@ final class PageController extends Controller
 {
     public function index(): string
     {
-        Auth::requireLogin();
+        $this->requireAdmin();
 
         return View::render('admin/pages/index', [
             'pages' => Page::where([], '`sort_order` ASC, `id` ASC'),

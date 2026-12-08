@@ -20,7 +20,7 @@ final class CommentController extends Controller
     /** 评论列表与用户头衔面板 */
     public function index(): string
     {
-        Auth::requireLogin();
+        $this->requireAdmin();
 
         // 状态筛选：空或 all 表示全部，其余只接受待审、已批准、垃圾评论三种
         $status = Request::query('status');

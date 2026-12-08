@@ -16,7 +16,7 @@ final class UserController extends Controller
 {
     public function index(): string
     {
-        Auth::requireLogin();
+        $this->requireAdmin();
 
         $table = Database::table('users');
 
@@ -49,7 +49,7 @@ final class UserController extends Controller
         $role = Request::post('role');
 
         // 角色白名单
-        if (!in_array($role, ['admin', 'subscriber'], true)) {
+        if (!in_array($role, ['admin', 'contributor', 'subscriber'], true)) {
             $this->redirectBack('无效的角色', '/admin/users', 'error');
         }
 
@@ -69,8 +69,8 @@ final class UserController extends Controller
 
         Database::update(Database::table('users'), ['role' => $role], '`id` = :w_id', ['w_id' => $id]);
 
-        $roleLabel = $role === 'admin' ? '管理员' : '订阅者';
-        $this->redirectBack('用户角色已更新为：' . $roleLabel, '/admin/users');
+        $roleLabels = ['admin' => '管理员', 'contributor' => '贡献者', 'subscriber' => '订阅者'];
+        $this->redirectBack('用户角色已更新为：' . $roleLabels[$role], '/admin/users');
     }
 
     /**

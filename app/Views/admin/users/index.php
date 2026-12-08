@@ -38,11 +38,15 @@ $pageSubtitle = '前台注册的用户列表与角色管理';
               </td>
               <td class="px-5 py-3.5 text-zinc-600 font-mono"><?= e($user['email']) ?></td>
               <td class="px-5 py-3.5">
-                <?php if ($user['role'] === 'admin'): ?>
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-zinc-900 text-white text-[10px] font-medium">管理员</span>
-                <?php else: ?>
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 text-[10px] font-medium">订阅者</span>
-                <?php endif; ?>
+                <?php
+                  $roleBadge = [
+                    'admin' => ['bg-zinc-900 text-white', '管理员'],
+                    'contributor' => ['bg-emerald-100 text-emerald-700', '贡献者'],
+                    'subscriber' => ['bg-zinc-100 text-zinc-600', '订阅者'],
+                  ];
+                  [$badgeClass, $badgeText] = $roleBadge[$user['role']] ?? ['bg-zinc-100 text-zinc-600', $user['role']];
+                ?>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full <?= e($badgeClass) ?> text-[10px] font-medium"><?= e($badgeText) ?></span>
               </td>
               <td class="px-5 py-3.5 text-zinc-500"><?= e(eira_date((int) $user['created_at'])) ?></td>
               <td class="px-5 py-3.5">
@@ -53,6 +57,7 @@ $pageSubtitle = '前台注册的用户列表与角色管理';
                     <input type="hidden" name="back" value="/admin/users" />
                     <select name="role" class="h-7 px-1.5 rounded-lg bg-[#FAFAFA] border border-[#EAEAEA] text-[11px] text-zinc-700 focus:outline-none" onchange="this.form.submit()">
                       <option value="subscriber" <?= $user['role'] === 'subscriber' ? 'selected' : '' ?>>订阅者</option>
+                      <option value="contributor" <?= $user['role'] === 'contributor' ? 'selected' : '' ?>>贡献者</option>
                       <option value="admin" <?= $user['role'] === 'admin' ? 'selected' : '' ?>>管理员</option>
                     </select>
                   </form>

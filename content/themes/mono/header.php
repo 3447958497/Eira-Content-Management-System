@@ -10,6 +10,7 @@
  *   - $csrf：由 View::share() 注入的 CSRF 令牌
  */
 
+use Eira\Core\Auth;
 use Eira\Core\Extension;
 use Eira\Models\Setting;
 
@@ -166,6 +167,35 @@ $navItems = [
         <button type="button" onclick="toggleSearchBar()" aria-label="站内搜索" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition shrink-0">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </button>
+
+        <div class="h-3.5 w-[1px] bg-[#EAEAEA] dark:bg-zinc-800 mx-1 shrink-0"></div>
+
+        <?php $authUser = Auth::user(); ?>
+        <?php if ($authUser === null): ?>
+          <!-- 未登录：显示登录 / 注册入口 -->
+          <div class="flex items-center gap-1">
+            <a href="/login" class="h-8 px-2.5 sm:px-3 inline-flex items-center rounded-lg text-xs sm:text-[13px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition whitespace-nowrap">登录</a>
+            <a href="/register" class="h-8 px-2.5 sm:px-3 inline-flex items-center rounded-lg text-xs sm:text-[13px] bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-85 transition whitespace-nowrap font-medium">注册</a>
+          </div>
+        <?php else: ?>
+          <!-- 已登录：头像下拉（个人资料 / 后台 / 退出） -->
+          <div class="relative" id="user-menu-wrap">
+            <button type="button" onclick="toggleUserMenu()" aria-label="用户菜单" class="w-8 h-8 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center text-xs font-semibold transition hover:opacity-85 shrink-0">
+              <?= e(mb_substr((string) ($authUser['display_name'] ?: $authUser['username']), 0, 1)) ?>
+            </button>
+            <div id="user-menu" class="hidden absolute right-0 top-10 w-44 bg-white dark:bg-[#1F1F23] border border-[#EAEAEA] dark:border-zinc-800 rounded-xl shadow-lg py-1.5 z-40">
+              <div class="px-3 py-1.5 border-b border-[#EAEAEA] dark:border-zinc-800 mb-1">
+                <div class="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate"><?= e($authUser['display_name'] ?: $authUser['username']) ?></div>
+                <div class="text-[10px] text-zinc-400 font-mono">@<?= e($authUser['username']) ?></div>
+              </div>
+              <?php if (Auth::canPublish()): ?>
+                <a href="/admin/posts" class="block px-3 py-1.5 text-xs text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">进入后台</a>
+              <?php endif; ?>
+              <a href="/admin/settings" class="block px-3 py-1.5 text-xs text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">个人资料</a>
+              <a href="/logout" class="block px-3 py-1.5 text-xs text-rose-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">退出登录</a>
+            </div>
+          </div>
+        <?php endif; ?>
       </div>
     </div>
 
@@ -204,4 +234,14 @@ $navItems = [
     function toggleMobileMenu() {
       document.getElementById('mobile-menu').classList.toggle('hidden');
     }
+    function toggleUserMenu() {
+      document.getElementById('user-menu').classList.toggle('hidden');
+    }
+    // 点击用户菜单外部时收起
+    document.addEventListener('click', function (event) {
+      const wrap = document.getElementById('user-menu-wrap');
+      if (wrap && !wrap.contains(event.target)) {
+        document.getElementById('user-menu').classList.add('hidden');
+      }
+    });
   </script>

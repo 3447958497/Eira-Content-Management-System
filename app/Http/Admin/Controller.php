@@ -15,9 +15,34 @@ abstract class Controller
     protected function guard(): void
     {
         Auth::requireLogin();
+        // 订阅者（subscriber）不能进入后台任何页面
+        if (Auth::isSubscriber()) {
+            Session::flash('error', '订阅者仅可在前台评论，如需发布文章请联系管理员开通贡献者权限。');
+            redirect('/');
+        }
         if (!Session::validateToken(Request::post('_token'))) {
             Session::flash('error', '页面已过期，请刷新后重试。');
             redirect('/admin');
+        }
+    }
+
+    /** 读页面入口：要求已登录且非订阅者 */
+    protected function guardView(): void
+    {
+        Auth::requireLogin();
+        if (Auth::isSubscriber()) {
+            Session::flash('error', '订阅者仅可在前台评论，如需发布文章请联系管理员开通贡献者权限。');
+            redirect('/');
+        }
+    }
+
+    /** 仅管理员可访问的页面入口（贡献者访问时跳转） */
+    protected function requireAdmin(): void
+    {
+        $this->guardView();
+        if (!Auth::isAdmin()) {
+            Session::flash('error', '该页面仅管理员可访问，贡献者仅可管理自己的文章。');
+            redirect('/admin/posts');
         }
     }
 
