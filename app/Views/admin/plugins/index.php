@@ -27,8 +27,8 @@ $pageSubtitle = '按需启停模块化功能扩展';
         <form method="post" action="/admin/plugins/<?= e($plugin['dir']) ?>/toggle">
           <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
           <input type="hidden" name="back" value="/admin/plugins" />
-          <button type="submit" aria-label="启停插件" class="w-10 h-5.5 rounded-full p-0.5 transition <?= $plugin['enabled'] ? 'bg-zinc-900' : 'bg-zinc-200' ?>">
-            <span class="block w-4.5 h-4.5 rounded-full bg-white transition-transform <?= $plugin['enabled'] ? 'translate-x-4.5' : 'translate-x-0' ?>"></span>
+          <button type="submit" aria-label="启停插件" class="w-10 h-5.5 rounded-full p-0.5 transition flex <?= $plugin['enabled'] ? 'bg-zinc-900 justify-end' : 'bg-zinc-200 justify-start' ?>">
+            <span class="block w-4.5 h-4.5 rounded-full bg-white"></span>
           </button>
         </form>
       </div>

@@ -95,7 +95,7 @@ $customFieldRow = function (string $key, string $value): string {
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
             <div>
               <label for="editor-status" class="block text-zinc-500 mb-1.5">文章状态</label>
-              <select id="editor-status" name="status" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none leading-none">
+              <select id="editor-status" name="status" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none">
                 <option value="published" <?= $postStatus === 'published' ? 'selected' : '' ?>>公开 (Published)</option>
                 <option value="draft" <?= $postStatus === 'draft' ? 'selected' : '' ?>>草稿 (Draft)</option>
               </select>
@@ -103,7 +103,7 @@ $customFieldRow = function (string $key, string $value): string {
 
             <div>
               <label for="editor-category" class="block text-zinc-500 mb-1.5">所属分类</label>
-              <select id="editor-category" name="category_id" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none leading-none">
+              <select id="editor-category" name="category_id" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none">
                 <option value="" <?= $postCategoryId === 0 ? 'selected' : '' ?>>未分类</option>
                 <?php foreach ($categories as $categoryItem): ?>
                 <option value="<?= e($categoryItem['id']) ?>" <?= $postCategoryId === (int) $categoryItem['id'] ? 'selected' : '' ?>><?= e($categoryItem['name']) ?></option>

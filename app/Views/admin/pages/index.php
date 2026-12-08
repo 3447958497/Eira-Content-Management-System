@@ -120,7 +120,7 @@ $pagesJson = json_encode($pages, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | J
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label for="pg-template" class="block font-medium text-zinc-700 mb-1.5">页面模板 (主题提供)</label>
-            <select id="pg-template" name="template" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none focus:bg-white leading-none">
+            <select id="pg-template" name="template" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none focus:bg-white">
               <?php foreach ($templates as $file => $name): ?>
                 <option value="<?= e($file) ?>"><?= e($name) ?></option>
               <?php endforeach; ?>

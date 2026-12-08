@@ -60,7 +60,7 @@ $pageActions = '<a href="/admin/posts/write" class="flex items-center justify-ce
         <textarea name="content" rows="4" placeholder="记录文章灵感、大纲或参考资料片段..." class="w-full p-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs leading-relaxed text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:border-zinc-400 resize-none"></textarea>
         <div class="flex items-center justify-end gap-2 pt-1">
           <?php if ($categories !== []): ?>
-          <select name="category_id" aria-label="草稿分类" class="h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-600 focus:outline-none max-w-[140px] mr-auto leading-none">
+          <select name="category_id" aria-label="草稿分类" class="h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-600 focus:outline-none max-w-[140px] mr-auto">
             <option value="">未分类</option>
             <?php foreach ($categories as $categoryItem): ?>
             <option value="<?= e($categoryItem['id']) ?>"><?= e($categoryItem['name']) ?></option>

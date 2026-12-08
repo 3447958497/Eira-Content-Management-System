@@ -18,8 +18,8 @@ $pinToggle = function (array $postItem) use ($csrf, $listUrl): string {
     return '<form method="post" action="/admin/posts/' . (int) $postItem['id'] . '/pin" class="inline">'
         . '<input type="hidden" name="_token" value="' . e($csrf) . '" />'
         . '<input type="hidden" name="back" value="' . e($listUrl) . '" />'
-        . '<button type="submit" class="w-9 h-5 rounded-full p-0.5 transition ' . ($pinned ? 'bg-zinc-900' : 'bg-zinc-200') . '" aria-label="切换置顶" title="' . ($pinned ? '取消置顶' : '设为置顶') . '">'
-        . '<span class="block w-4 h-4 rounded-full bg-white transition-transform ' . ($pinned ? 'translate-x-4' : 'translate-x-0') . '"></span>'
+        . '<button type="submit" class="w-9 h-5 rounded-full p-0.5 transition flex ' . ($pinned ? 'bg-zinc-900 justify-end' : 'bg-zinc-200 justify-start') . '" aria-label="切换置顶" title="' . ($pinned ? '取消置顶' : '设为置顶') . '">'
+        . '<span class="block w-4 h-4 rounded-full bg-white"></span>'
         . '</button></form>';
 };
 
@@ -52,7 +52,7 @@ $deleteForm = function (array $postItem, string $buttonClass) use ($csrf, $listU
         <?php endforeach; ?>
       </div>
 
-      <select name="category" form="filter-form" onchange="return submitFilters(document.getElementById('filter-form'))" aria-label="按分类筛选" class="h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-700 focus:outline-none leading-none">
+      <select name="category" form="filter-form" onchange="return submitFilters(document.getElementById('filter-form'))" aria-label="按分类筛选" class="h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-700 focus:outline-none">
         <option value="" <?= $categoryId === 0 ? 'selected' : '' ?>>全部分类</option>
         <?php foreach ($categories as $categoryItem): ?>
         <option value="<?= e($categoryItem['id']) ?>" <?= $categoryId === (int) $categoryItem['id'] ? 'selected' : '' ?>><?= e($categoryItem['name']) ?></option>
@@ -68,7 +68,7 @@ $deleteForm = function (array $postItem, string $buttonClass) use ($csrf, $listU
 
     <div class="relative w-full md:w-64">
       <input type="text" name="q" form="filter-form" value="<?= e($q) ?>" placeholder="搜索标题、别名或标签..." class="w-full h-9 pl-8 pr-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400" />
-      <svg class="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <svg class="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </div>
   </div>
 
