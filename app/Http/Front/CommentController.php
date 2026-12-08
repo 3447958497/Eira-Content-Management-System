@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Eira\Http\Front;
+
+use Eira\Core\Database;
+use Eira\Core\Request;
+use Eira\Core\Session;
+use Eira\Models\Comment;
+use Eira\Models\Page;
+use Eira\Models\Post;
+use Eira\Models\Setting;
+
+/** 前台评论：访客提交文章或页面的评论 */
+final class CommentController
+{
+    /** 接收并保存一条评论 */
+    public function store(): never
+    {
+        $targetType = Request::post('target_type') === 'page' ? 'page' : 'post';
+        $targetId = (int) Request::post('target_id');
+        $nickname = Request::post('nickname');
+        $email = Request::post('email');
+        $website = Request::post('website');
+        $content = Request::post('content');
+
+        // 校验：昵称与内容必填；设置要求时邮箱也必填
+        if ($nickname === '' || $content === '') {
+            Session::flash('error', '请填写昵称和评论内容');
+            redirect(self::backUrl());
+        }
+        if (Setting::get('require_name_email', '1') === '1' && $email === '') {
+            Session::flash('error', '请填写邮箱地址');
+            redirect(self::backUrl());
+        }
+
+        // 评论对象必须真实存在，防止对不存在的内容刷评论
+        $target = $targetType === 'page' ? Page::find($targetId) : Post::first(['id' => $targetId, 'status' => 'published']);
+        if ($target === null) {
+            Session::flash('error', '评论的内容不存在');
+            redirect(self::backUrl());
+        }
+
+        // 开启「首次评论先审」时，该邮箱没有任何过往评论则先进入待审状态
+        $status = 'approved';
+        if (Setting::get('moderate_first_time', '1') === '1' && $email !== '') {
+            $previous = (int) Database::fetchValue(
+                'SELECT COUNT(*) FROM `' . Database::table('comments') . '` WHERE `email` = ?',
+                [$email]
+            );
+            if ($previous === 0) {
+                $status = 'pending';
+            }
+        }
+
+        Comment::create([
+            'target_type' => $targetType,
+            'target_id' => $targetId,
+            'parent_id' => null,
+            'user_id' => null,
+            'nickname' => $nickname,
+            'email' => $email,
+            'website' => $website,
+            'content' => $content,
+            'status' => $status,
+            'created_at' => time(),
+        ]);
+
+        // 提交成功后回到评论所属的文章或页面，带上成功提示标记
+        $url = ($targetType === 'page' ? '/pages/' : '/posts/') . $target['slug'];
+        $url .= (str_contains($url, '?') ? '&' : '?') . 'comment=1';
+        redirect($url);
+    }
+
+    /** 出错时返回的来源页：优先用表单里的 back 字段，只允许站内相对地址 */
+    private static function backUrl(): string
+    {
+        $back = Request::post('back');
+        if ($back === '' || !str_starts_with($back, '/') || str_starts_with($back, '//')) {
+            $back = '/';
+        }
+
+        return $back;
+    }
+}

@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Eira\Core\Router;
-use Eira\Core\View;
 use Eira\Http\Admin\AuthController;
 use Eira\Http\Admin\CategoryController;
 use Eira\Http\Admin\CommentController;
@@ -15,8 +14,19 @@ use Eira\Http\Admin\PostController;
 use Eira\Http\Admin\SettingController;
 use Eira\Http\Admin\ThemeController;
 
-Router::get('/', fn (): string => View::render('front/home'));
-Router::get('/uploads/{year}/{month}/{file}', [\Eira\Http\Front\MediaController::class, 'show']);
+// 前台
+use Eira\Http\Front\CommentController as FrontCommentController;
+use Eira\Http\Front\MediaController as FrontMediaController;
+use Eira\Http\Front\PageController as FrontPageController;
+use Eira\Http\Front\PostController as FrontPostController;
+
+Router::get('/', [FrontPostController::class, 'home']);
+Router::get('/posts/{slug}', [FrontPostController::class, 'show']);
+Router::get('/archives', [FrontPostController::class, 'archives']);
+Router::get('/links', [FrontPageController::class, 'links']);
+Router::get('/pages/{slug}', [FrontPageController::class, 'show']);
+Router::post('/comments', [FrontCommentController::class, 'store']);
+Router::get('/uploads/{year}/{month}/{file}', [FrontMediaController::class, 'show']);
 
 Router::get('/admin/login', [AuthController::class, 'login']);
 Router::post('/admin/login', [AuthController::class, 'authenticate']);
