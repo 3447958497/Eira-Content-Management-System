@@ -7,7 +7,7 @@ $layout = 'admin/layout';
 $nav = 'pages';
 $pageTitle = '独立页面';
 $pageSubtitle = '单页内容与主题模板映射';
-$pageActions = '<button type="button" onclick="openPageModal()" class="h-8 lg:h-9 px-3 lg:px-4 rounded-lg lg:rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">+ 新建页面</button>';
+$pageActions = '<button type="button" onclick="openPageModal()" class="flex items-center justify-center h-8 lg:h-9 px-3 lg:px-4 rounded-lg lg:rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">+ 新建页面</button>';
 
 // 页面数据输出到脚本中，供弹窗在编辑时填充；HEX_* 把尖括号与引号转义成 \uXXXX，避免页面内容截断脚本
 $pagesJson = json_encode($pages, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
@@ -84,7 +84,7 @@ $pagesJson = json_encode($pages, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | J
           <form method="post" action="/admin/pages/<?= (int) $page['id'] ?>/delete" class="inline" data-title="<?= e($page['title']) ?>" onsubmit="return confirm('确定删除独立页面「' + this.getAttribute('data-title') + '」？')">
             <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
             <input type="hidden" name="back" value="/admin/pages" />
-            <button type="submit" class="h-8 px-2.5 rounded-lg text-xs text-zinc-400 hover:text-rose-600">删除</button>
+            <button type="submit" class="flex items-center justify-center h-8 px-2.5 rounded-lg text-xs text-zinc-400 hover:text-rose-600">删除</button>
           </form>
         </div>
       </div>
@@ -120,7 +120,7 @@ $pagesJson = json_encode($pages, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | J
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label for="pg-template" class="block font-medium text-zinc-700 mb-1.5">页面模板 (主题提供)</label>
-            <select id="pg-template" name="template" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none focus:bg-white">
+            <select id="pg-template" name="template" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none focus:bg-white leading-none">
               <?php foreach ($templates as $file => $name): ?>
                 <option value="<?= e($file) ?>"><?= e($name) ?></option>
               <?php endforeach; ?>
@@ -143,8 +143,8 @@ $pagesJson = json_encode($pages, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | J
         </div>
       </div>
       <div class="px-5 py-3.5 bg-[#FAFAFA] border-t border-[#EAEAEA] flex justify-end gap-2 shrink-0">
-        <button type="button" onclick="closePageModal()" class="h-9 px-4 rounded-xl border border-[#EAEAEA] bg-white text-xs font-medium text-zinc-600 hover:text-zinc-900">取消</button>
-        <button type="submit" class="h-9 px-4 rounded-xl bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800">保存页面</button>
+        <button type="button" onclick="closePageModal()" class="flex items-center justify-center h-9 px-4 rounded-xl border border-[#EAEAEA] bg-white text-xs font-medium text-zinc-600 hover:text-zinc-900">取消</button>
+        <button type="submit" class="flex items-center justify-center h-9 px-4 rounded-xl bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800">保存页面</button>
       </div>
     </form>
   </div>

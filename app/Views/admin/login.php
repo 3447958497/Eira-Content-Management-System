@@ -35,7 +35,7 @@ $flash = $flash ?? [];
         <label class="block font-medium text-zinc-700 mb-1.5" for="password">密码</label>
         <input id="password" name="password" type="password" required class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-400" />
       </div>
-      <button type="submit" class="w-full h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-medium transition">登录</button>
+      <button type="submit" class="flex items-center justify-center w-full h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-medium transition">登录</button>
     </form>
   </div>
 </body>

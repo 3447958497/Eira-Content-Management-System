@@ -70,7 +70,7 @@ $tabs = [
                 <form method="post" action="/admin/comments/<?= (int) $comment['id'] ?>/approve">
                   <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
                   <input type="hidden" name="back" value="<?= e($currentUrl) ?>" />
-                  <button type="submit" class="h-8 px-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-medium">批准</button>
+                  <button type="submit" class="flex items-center justify-center h-8 px-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-medium">批准</button>
                 </form>
               <?php endif; ?>
               <button type="button" onclick="openReplyModal(this)" data-id="<?= (int) $comment['id'] ?>" data-nickname="<?= e($comment['nickname']) ?>" data-content="<?= e($comment['content']) ?>" class="h-8 px-2.5 rounded-lg bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-700">回复</button>
@@ -78,19 +78,19 @@ $tabs = [
                 <form method="post" action="/admin/comments/<?= (int) $comment['id'] ?>/approve">
                   <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
                   <input type="hidden" name="back" value="<?= e($currentUrl) ?>" />
-                  <button type="submit" class="h-8 px-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-medium">移出垃圾</button>
+                  <button type="submit" class="flex items-center justify-center h-8 px-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-medium">移出垃圾</button>
                 </form>
               <?php else: ?>
                 <form method="post" action="/admin/comments/<?= (int) $comment['id'] ?>/spam">
                   <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
                   <input type="hidden" name="back" value="<?= e($currentUrl) ?>" />
-                  <button type="submit" class="h-8 px-2 rounded-lg text-zinc-400 hover:text-rose-600">标记垃圾</button>
+                  <button type="submit" class="flex items-center justify-center h-8 px-2 rounded-lg text-zinc-400 hover:text-rose-600">标记垃圾</button>
                 </form>
               <?php endif; ?>
               <form method="post" action="/admin/comments/<?= (int) $comment['id'] ?>/delete" onsubmit="return confirm('确定删除这条评论及其全部回复？')">
                 <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
                 <input type="hidden" name="back" value="<?= e($currentUrl) ?>" />
-                <button type="submit" class="h-8 px-2 rounded-lg text-zinc-400 hover:text-rose-600">删除</button>
+                <button type="submit" class="flex items-center justify-center h-8 px-2 rounded-lg text-zinc-400 hover:text-rose-600">删除</button>
               </form>
             </div>
           </div>
@@ -116,7 +116,7 @@ $tabs = [
             <form method="post" action="/admin/badges/<?= (int) $badge['id'] ?>/delete" onsubmit="return confirm('确定删除该头衔？')" class="shrink-0">
               <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
               <input type="hidden" name="back" value="<?= e($currentUrl) ?>" />
-              <button type="submit" class="h-8 px-2.5 rounded-lg text-xs text-zinc-400 hover:text-rose-600">删除</button>
+              <button type="submit" class="flex items-center justify-center h-8 px-2.5 rounded-lg text-xs text-zinc-400 hover:text-rose-600">删除</button>
             </form>
           </div>
         <?php endforeach; ?>
@@ -128,7 +128,7 @@ $tabs = [
         <input name="email" type="email" placeholder="匹配邮箱" aria-label="匹配邮箱" required class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:bg-white" />
         <div class="flex items-center justify-between gap-2">
           <p class="text-[11px] text-zinc-400">填写该邮箱的访客将佩戴此头衔</p>
-          <button type="submit" class="h-9 px-3.5 rounded-xl bg-zinc-900 text-white text-xs font-medium shrink-0">添加</button>
+          <button type="submit" class="flex items-center justify-center h-9 px-3.5 rounded-xl bg-zinc-900 text-white text-xs font-medium shrink-0">添加</button>
         </div>
       </form>
     </div>
@@ -154,8 +154,8 @@ $tabs = [
         <textarea id="reply-modal-textarea" name="content" rows="4" required placeholder="输入回复内容，发送后原评论将自动公开" class="w-full p-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-400"></textarea>
       </div>
       <div class="px-5 py-3.5 bg-[#FAFAFA] border-t border-[#EAEAEA] flex justify-end gap-2">
-        <button type="button" onclick="closeReplyModal()" class="h-9 px-4 rounded-xl border border-[#EAEAEA] bg-white text-xs font-medium text-zinc-600">取消</button>
-        <button type="submit" class="h-9 px-4 rounded-xl bg-zinc-900 text-white text-xs font-medium">发送回复</button>
+        <button type="button" onclick="closeReplyModal()" class="flex items-center justify-center h-9 px-4 rounded-xl border border-[#EAEAEA] bg-white text-xs font-medium text-zinc-600">取消</button>
+        <button type="submit" class="flex items-center justify-center h-9 px-4 rounded-xl bg-zinc-900 text-white text-xs font-medium">发送回复</button>
       </div>
     </form>
   </div>

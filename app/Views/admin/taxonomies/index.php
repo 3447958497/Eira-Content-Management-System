@@ -35,7 +35,7 @@ $pageSubtitle = '文章分类目录与标签聚合';
                 <form method="post" action="/admin/categories/<?= (int) $category['id'] ?>/delete" class="inline" data-name="<?= e($category['name']) ?>" onsubmit="return confirm('确定删除分类「' + this.getAttribute('data-name') + '」？该分类下的文章将变为未分类。')">
                   <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
                   <input type="hidden" name="back" value="/admin/taxonomies" />
-                  <button type="submit" class="h-8 px-2 text-xs text-zinc-400 hover:text-rose-600">删除</button>
+                  <button type="submit" class="flex items-center justify-center h-8 px-2 text-xs text-zinc-400 hover:text-rose-600">删除</button>
                 </form>
               </div>
             </div>
@@ -55,7 +55,7 @@ $pageSubtitle = '文章分类目录与标签聚合';
       </div>
       <div class="flex flex-col sm:flex-row gap-2">
         <input name="description" type="text" aria-label="分类描述" placeholder="分类描述 (可选)" class="flex-1 h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white" />
-        <button type="submit" class="h-9 px-4 rounded-xl bg-zinc-900 text-white font-medium hover:bg-zinc-800 shrink-0">添加分类</button>
+        <button type="submit" class="flex items-center justify-center h-9 px-4 rounded-xl bg-zinc-900 text-white font-medium hover:bg-zinc-800 shrink-0">添加分类</button>
       </div>
     </form>
   </div>

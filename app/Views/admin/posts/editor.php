@@ -50,12 +50,12 @@ $customFieldRow = function (string $key, string $value): string {
         <!-- 工具栏：移动端可横向滚动 -->
         <div class="px-3 sm:px-4 py-2 bg-[#FAFAFA] border-b border-[#EAEAEA] flex items-center justify-between gap-2">
           <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
-            <button type="button" onclick="insertMd('**加粗**')" class="h-8 px-2.5 rounded-lg hover:bg-white text-xs font-semibold text-zinc-700 shrink-0">B</button>
-            <button type="button" onclick="insertMd('*斜体*')" class="h-8 px-2.5 rounded-lg hover:bg-white text-xs italic text-zinc-700 shrink-0">I</button>
-            <button type="button" onclick="insertMd('### 小标题\n')" class="h-8 px-2.5 rounded-lg hover:bg-white text-xs font-mono text-zinc-700 shrink-0">H3</button>
+            <button type="button" onclick="insertMd('**加粗**')" class="flex items-center justify-center h-8 px-2.5 rounded-lg hover:bg-white text-xs font-semibold text-zinc-700 shrink-0">B</button>
+            <button type="button" onclick="insertMd('*斜体*')" class="flex items-center justify-center h-8 px-2.5 rounded-lg hover:bg-white text-xs italic text-zinc-700 shrink-0">I</button>
+            <button type="button" onclick="insertMd('### 小标题\n')" class="flex items-center justify-center h-8 px-2.5 rounded-lg hover:bg-white text-xs font-mono text-zinc-700 shrink-0">H3</button>
             <button type="button" onclick="insertMd('> 引用段落\n')" class="h-8 px-2.5 rounded-lg hover:bg-white text-xs text-zinc-700 shrink-0">引用</button>
-            <button type="button" onclick="insertMd('```js\n// 代码块\n```\n')" class="h-8 px-2.5 rounded-lg hover:bg-white text-xs font-mono text-zinc-700 shrink-0">代码</button>
-            <button type="button" onclick="insertMd('[链接名称](https://)')" class="h-8 px-2.5 rounded-lg hover:bg-white text-xs text-zinc-700 shrink-0">链接</button>
+            <button type="button" onclick="insertMd('```js\n// 代码块\n```\n')" class="flex items-center justify-center h-8 px-2.5 rounded-lg hover:bg-white text-xs font-mono text-zinc-700 shrink-0">代码</button>
+            <button type="button" onclick="insertMd('[链接名称](https://)')" class="flex items-center justify-center h-8 px-2.5 rounded-lg hover:bg-white text-xs text-zinc-700 shrink-0">链接</button>
           </div>
 
           <!-- 桌面端：分栏预览开关 -->
@@ -63,8 +63,8 @@ $customFieldRow = function (string $key, string $value): string {
 
           <!-- 移动端：撰写 / 预览 切换 -->
           <div class="md:hidden inline-flex p-0.5 rounded-lg bg-zinc-200/70 shrink-0">
-            <button type="button" id="tab-write" onclick="switchMobileTab('write')" class="h-7 px-2.5 rounded-md text-[11px] font-medium transition bg-white text-zinc-900 shadow-xs">撰写</button>
-            <button type="button" id="tab-preview" onclick="switchMobileTab('preview')" class="h-7 px-2.5 rounded-md text-[11px] font-medium transition text-zinc-600">预览</button>
+            <button type="button" id="tab-write" onclick="switchMobileTab('write')" class="flex items-center justify-center h-7 px-2.5 rounded-md text-[11px] font-medium transition bg-white text-zinc-900 shadow-xs">撰写</button>
+            <button type="button" id="tab-preview" onclick="switchMobileTab('preview')" class="flex items-center justify-center h-7 px-2.5 rounded-md text-[11px] font-medium transition text-zinc-600">预览</button>
           </div>
         </div>
 
@@ -85,7 +85,7 @@ $customFieldRow = function (string $key, string $value): string {
         <!-- 移动端抽屉顶部：标题与关闭按钮 -->
         <div class="lg:hidden flex items-center justify-between pb-3 border-b border-[#EAEAEA]">
           <span class="text-sm font-semibold text-zinc-900">文章属性与自定义字段</span>
-          <button type="button" onclick="togglePropsDrawer(false)" class="h-8 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium">完成</button>
+          <button type="button" onclick="togglePropsDrawer(false)" class="flex items-center justify-center h-8 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium">完成</button>
         </div>
 
         <!-- 发布选项 -->
@@ -95,7 +95,7 @@ $customFieldRow = function (string $key, string $value): string {
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
             <div>
               <label for="editor-status" class="block text-zinc-500 mb-1.5">文章状态</label>
-              <select id="editor-status" name="status" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none">
+              <select id="editor-status" name="status" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none leading-none">
                 <option value="published" <?= $postStatus === 'published' ? 'selected' : '' ?>>公开 (Published)</option>
                 <option value="draft" <?= $postStatus === 'draft' ? 'selected' : '' ?>>草稿 (Draft)</option>
               </select>
@@ -103,7 +103,7 @@ $customFieldRow = function (string $key, string $value): string {
 
             <div>
               <label for="editor-category" class="block text-zinc-500 mb-1.5">所属分类</label>
-              <select id="editor-category" name="category_id" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none">
+              <select id="editor-category" name="category_id" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-800 focus:outline-none leading-none">
                 <option value="" <?= $postCategoryId === 0 ? 'selected' : '' ?>>未分类</option>
                 <?php foreach ($categories as $categoryItem): ?>
                 <option value="<?= e($categoryItem['id']) ?>" <?= $postCategoryId === (int) $categoryItem['id'] ? 'selected' : '' ?>><?= e($categoryItem['name']) ?></option>
@@ -124,8 +124,8 @@ $customFieldRow = function (string $key, string $value): string {
 
           <!-- 存草稿按钮自带 status=draft，位置排在状态下拉之后，服务端取到的即为草稿；不依赖脚本也能生效 -->
           <div class="pt-3 border-t border-[#F1F5F9] flex items-center gap-2">
-            <button type="submit" name="status" value="draft" class="flex-1 h-9 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 font-medium text-zinc-700 transition">存草稿</button>
-            <button type="submit" class="flex-1 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 font-medium text-white transition"><?= $isNew ? '发布文章' : '更新文章' ?></button>
+            <button type="submit" name="status" value="draft" class="flex items-center justify-center flex-1 h-9 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 font-medium text-zinc-700 transition">存草稿</button>
+            <button type="submit" class="flex items-center justify-center flex-1 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 font-medium text-white transition"><?= $isNew ? '发布文章' : '更新文章' ?></button>
           </div>
         </div>
 
@@ -136,7 +136,7 @@ $customFieldRow = function (string $key, string $value): string {
               <h3 class="font-semibold text-zinc-900">自定义字段 (Custom Fields)</h3>
               <p class="text-[11px] text-zinc-400 mt-0.5">供前端主题读取的键值元数据</p>
             </div>
-            <button type="button" onclick="addCustomFieldRow()" class="h-8 px-2.5 rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] hover:bg-white text-xs text-zinc-700 shrink-0">+ 新增</button>
+            <button type="button" onclick="addCustomFieldRow()" class="flex items-center justify-center h-8 px-2.5 rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] hover:bg-white text-xs text-zinc-700 shrink-0">+ 新增</button>
           </div>
           <div id="custom-fields-list" class="space-y-2">
             <?php foreach ($metaRows as $metaRow): ?>

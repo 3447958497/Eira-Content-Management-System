@@ -59,7 +59,7 @@ $pageSubtitle = '站点基础参数与评论审核规则';
     </label>
 
     <div class="pt-3 border-t border-[#F1F5F9] flex justify-end">
-      <button type="submit" class="w-full sm:w-auto h-9 px-5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-medium transition">保存系统设置</button>
+      <button type="submit" class="flex items-center justify-center w-full sm:w-auto h-9 px-5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-medium transition">保存系统设置</button>
     </div>
   </div>
 </form>

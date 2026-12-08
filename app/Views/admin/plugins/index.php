@@ -103,7 +103,7 @@ $pageSubtitle = '按需启停模块化功能扩展';
         <div class="px-5 py-3.5 bg-[#FAFAFA] border-t border-[#EAEAEA] flex justify-end gap-2 shrink-0">
           <button type="button" onclick="closePluginOptions(<?= $i ?>)" class="h-9 px-4 rounded-xl border border-[#EAEAEA] bg-white text-xs font-medium text-zinc-600">取消</button>
           <?php if ($hasOptions): ?>
-            <button type="submit" class="h-9 px-4 rounded-xl bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800">保存配置</button>
+            <button type="submit" class="flex items-center justify-center h-9 px-4 rounded-xl bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800">保存配置</button>
           <?php endif; ?>
         </div>
       </form>

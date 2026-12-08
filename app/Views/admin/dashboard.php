@@ -7,7 +7,7 @@ $layout = 'admin/layout';
 $nav = 'dashboard';
 $pageTitle = '控制台';
 $pageSubtitle = '站点运行概览与草稿便签';
-$pageActions = '<a href="/admin/posts/write" class="h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">+ 撰写文章</a>';
+$pageActions = '<a href="/admin/posts/write" class="flex items-center justify-center h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">+ 撰写文章</a>';
 ?>
 
 <div class="space-y-6">
@@ -60,14 +60,14 @@ $pageActions = '<a href="/admin/posts/write" class="h-9 px-4 rounded-xl bg-zinc-
         <textarea name="content" rows="4" placeholder="记录文章灵感、大纲或参考资料片段..." class="w-full p-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs leading-relaxed text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:border-zinc-400 resize-none"></textarea>
         <div class="flex items-center justify-end gap-2 pt-1">
           <?php if ($categories !== []): ?>
-          <select name="category_id" aria-label="草稿分类" class="h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-600 focus:outline-none max-w-[140px] mr-auto">
+          <select name="category_id" aria-label="草稿分类" class="h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-600 focus:outline-none max-w-[140px] mr-auto leading-none">
             <option value="">未分类</option>
             <?php foreach ($categories as $categoryItem): ?>
             <option value="<?= e($categoryItem['id']) ?>"><?= e($categoryItem['name']) ?></option>
             <?php endforeach; ?>
           </select>
           <?php endif; ?>
-          <button type="submit" class="h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition shrink-0">存入草稿箱</button>
+          <button type="submit" class="flex items-center justify-center h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition shrink-0">存入草稿箱</button>
         </div>
       </form>
     </div>
@@ -101,7 +101,7 @@ $pageActions = '<a href="/admin/posts/write" class="h-9 px-4 rounded-xl bg-zinc-
               <form method="post" action="/admin/comments/<?= $commentId ?>/approve" class="inline">
                 <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
                 <input type="hidden" name="back" value="/admin" />
-                <button type="submit" class="h-7 px-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-medium">批准</button>
+                <button type="submit" class="flex items-center justify-center h-7 px-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-medium">批准</button>
               </form>
               <?php endif; ?>
             </div>

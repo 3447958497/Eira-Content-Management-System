@@ -6,7 +6,7 @@ $layout = 'admin/layout';
 $nav = 'media';
 $pageTitle = '附件库';
 $pageSubtitle = '已托管 ' . count($attachments) . ' 个媒体资源';
-$pageActions = '<button type="button" onclick="document.getElementById(\'media-upload-input\').click()" class="h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">+ 上传附件</button>';
+$pageActions = '<button type="button" onclick="document.getElementById(\'media-upload-input\').click()" class="flex items-center justify-center h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">+ 上传附件</button>';
 ?>
 <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#EAEAEA] space-y-4">
   <div class="text-xs text-zinc-500">点击“复制外链”即可在 Markdown 文章中引用图片或附件。</div>
@@ -40,7 +40,7 @@ $pageActions = '<button type="button" onclick="document.getElementById(\'media-u
               <form method="post" action="/admin/media/<?= (int) $item['id'] ?>/delete" onsubmit="return confirm('确定删除这个附件？删除后无法恢复。')" class="shrink-0">
                 <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
                 <input type="hidden" name="back" value="/admin/media" />
-                <button type="submit" class="h-7 px-1.5 text-[11px] text-zinc-400 hover:text-rose-600">删除</button>
+                <button type="submit" class="flex items-center justify-center h-7 px-1.5 text-[11px] text-zinc-400 hover:text-rose-600">删除</button>
               </form>
             </div>
           </div>

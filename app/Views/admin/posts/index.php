@@ -8,7 +8,7 @@ $layout = 'admin/layout';
 $nav = 'posts';
 $pageTitle = '所有文章';
 $pageSubtitle = '共 ' . count($posts) . ' 篇文章';
-$pageActions = '<a href="/admin/posts/write" class="h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">+ 撰写文章</a>';
+$pageActions = '<a href="/admin/posts/write" class="flex items-center justify-center h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition">+ 撰写文章</a>';
 $statusTabs = [['value' => '', 'label' => '全部'], ['value' => 'published', 'label' => '已发布'], ['value' => 'draft', 'label' => '草稿']];
 
 // 置顶开关：每篇文章一个独立的 POST 表单，提交后跳回当前列表
@@ -52,7 +52,7 @@ $deleteForm = function (array $postItem, string $buttonClass) use ($csrf, $listU
         <?php endforeach; ?>
       </div>
 
-      <select name="category" form="filter-form" onchange="return submitFilters(document.getElementById('filter-form'))" aria-label="按分类筛选" class="h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-700 focus:outline-none">
+      <select name="category" form="filter-form" onchange="return submitFilters(document.getElementById('filter-form'))" aria-label="按分类筛选" class="h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-700 focus:outline-none leading-none">
         <option value="" <?= $categoryId === 0 ? 'selected' : '' ?>>全部分类</option>
         <?php foreach ($categories as $categoryItem): ?>
         <option value="<?= e($categoryItem['id']) ?>" <?= $categoryId === (int) $categoryItem['id'] ? 'selected' : '' ?>><?= e($categoryItem['name']) ?></option>
@@ -63,7 +63,7 @@ $deleteForm = function (array $postItem, string $buttonClass) use ($csrf, $listU
       <a href="<?= e($clearTagUrl) ?>" title="移除标签筛选" class="inline-flex items-center gap-1 h-9 px-3 rounded-xl bg-white border border-[#EAEAEA] text-xs text-zinc-600 hover:text-zinc-900">#<?= e($tag) ?> ×</a>
       <?php endif; ?>
 
-      <button type="submit" form="bulk-form" id="bulk-delete-btn" class="hidden h-9 px-3.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-medium">删除已选 (<span id="bulk-count">0</span>)</button>
+      <button type="submit" form="bulk-form" id="bulk-delete-btn" class="flex items-center justify-center hidden h-9 px-3.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-medium">删除已选 (<span id="bulk-count">0</span>)</button>
     </div>
 
     <div class="relative w-full md:w-64">

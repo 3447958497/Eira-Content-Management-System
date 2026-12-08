@@ -44,7 +44,7 @@ $pageSubtitle = '前端主题切换与独立配置（与核心系统解耦）';
               <form method="post" action="/admin/themes/<?= e($theme['dir']) ?>/activate" onsubmit="return confirm(<?= e(json_encode($activateConfirm)) ?>)" class="flex-1">
                 <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
                 <input type="hidden" name="back" value="/admin/themes" />
-                <button type="submit" class="w-full h-9 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-800 transition">启用主题</button>
+                <button type="submit" class="flex items-center justify-center w-full h-9 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-800 transition">启用主题</button>
               </form>
               <button type="button" onclick="openThemeOptions(<?= $i ?>)" class="h-9 px-3 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 text-xs text-zinc-600">选项</button>
             <?php endif; ?>
@@ -122,7 +122,7 @@ $pageSubtitle = '前端主题切换与独立配置（与核心系统解耦）';
         <div class="px-5 py-3.5 bg-[#FAFAFA] border-t border-[#EAEAEA] flex justify-end gap-2 shrink-0">
           <button type="button" onclick="closeThemeOptions(<?= $i ?>)" class="h-9 px-4 rounded-xl border border-[#EAEAEA] bg-white text-xs font-medium text-zinc-600">取消</button>
           <?php if ($hasOptions): ?>
-            <button type="submit" class="h-9 px-4 rounded-xl bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800">保存配置</button>
+            <button type="submit" class="flex items-center justify-center h-9 px-4 rounded-xl bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800">保存配置</button>
           <?php endif; ?>
         </div>
       </form>

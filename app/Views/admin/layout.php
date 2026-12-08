@@ -113,7 +113,7 @@ $displayName = $authUser['display_name'] ?? '';
           <?php if (!empty($pageActions)): ?>
             <div class="hidden sm:flex items-center gap-2.5"><?= $pageActions ?></div>
           <?php endif; ?>
-          <a href="/" target="_blank" rel="noopener" class="h-9 px-3.5 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-600 transition">查看站点</a>
+          <a href="/" target="_blank" rel="noopener" class="flex items-center justify-center h-9 px-3.5 rounded-xl border border-[#EAEAEA] bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-600 transition">查看站点</a>
         </div>
       </div>
       <?php if (!empty($pageActions)): ?>
