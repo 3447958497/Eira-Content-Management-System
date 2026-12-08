@@ -7,6 +7,7 @@ use Eira\Http\Admin\AuthController;
 use Eira\Http\Admin\CategoryController;
 use Eira\Http\Admin\CommentController;
 use Eira\Http\Admin\DashboardController;
+use Eira\Http\Admin\ImportController;
 use Eira\Http\Admin\MediaController;
 use Eira\Http\Admin\PageController;
 use Eira\Http\Admin\PluginController;
@@ -15,6 +16,7 @@ use Eira\Http\Admin\SettingController;
 use Eira\Http\Admin\ThemeController;
 
 // 前台
+use Eira\Http\Front\AuthController as FrontAuthController;
 use Eira\Http\Front\CommentController as FrontCommentController;
 use Eira\Http\Front\FeedController;
 use Eira\Http\Front\MediaController as FrontMediaController;
@@ -30,9 +32,17 @@ Router::post('/comments', [FrontCommentController::class, 'store']);
 Router::get('/uploads/{year}/{month}/{file}', [FrontMediaController::class, 'show']);
 Router::get('/feed.xml', [FeedController::class, 'index']);
 
-Router::get('/admin/login', [AuthController::class, 'login']);
-Router::post('/admin/login', [AuthController::class, 'authenticate']);
-Router::get('/admin/logout', [AuthController::class, 'logout']);
+// 前台注册/登录
+Router::get('/register', [FrontAuthController::class, 'register']);
+Router::post('/register', [FrontAuthController::class, 'storeRegister']);
+Router::get('/login', [FrontAuthController::class, 'login']);
+Router::post('/login', [FrontAuthController::class, 'storeLogin']);
+Router::get('/logout', [FrontAuthController::class, 'logout']);
+
+// 后台登录
+Router::get('/admin/login', [\Eira\Http\Admin\AuthController::class, 'login']);
+Router::post('/admin/login', [\Eira\Http\Admin\AuthController::class, 'authenticate']);
+Router::get('/admin/logout', [\Eira\Http\Admin\AuthController::class, 'logout']);
 Router::get('/admin', [DashboardController::class, 'index']);
 Router::post('/admin/quick-draft', [DashboardController::class, 'quickDraft']);
 
@@ -83,3 +93,7 @@ Router::post('/admin/plugins/{name}/options', [PluginController::class, 'saveOpt
 Router::get('/admin/settings', [SettingController::class, 'index']);
 Router::post('/admin/settings', [SettingController::class, 'save']);
 Router::post('/admin/settings/profile', [SettingController::class, 'saveProfile']);
+
+// 数据导入
+Router::get('/admin/import', [ImportController::class, 'index']);
+Router::post('/admin/import/upload', [ImportController::class, 'upload']);
