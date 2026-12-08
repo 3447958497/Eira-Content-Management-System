@@ -192,6 +192,24 @@
 | 1.0.5 | 后台修复 | 已完成：修复文章链接 404（主题模板链接格式与路由不匹配） |
 | 1.0.6 | 6 安全加固 + 后台丰富化 | 已完成：HTML 白名单过滤 + 后台分页 + Markdown 工具栏 + 标签删除 + 附件缩略图 + 个人资料修改 + 上传安装主题 + 更多系统设置 + 评论批量操作 |
 | 1.0.7 | 7 后续版本 | 已完成：RSS 订阅 + 浏览统计（热门文章）+ SEO meta（og 标签）+ 全文搜索（标题+正文）+ 评论邮件通知 |
+| 1.0.8 | 7 后续版本 | 已完成：多用户注册/登录 + 数据导入（Typecho/WordPress WXR） |
+
+### v1.0.8 详细变更
+
+**新增功能**：
+- 前台注册：`/register` 页面，用户名(3-20位字母数字下划线)、邮箱、密码(≥8位)，注册成功自动登录
+- 前台登录：`/login` 页面，支持用户名或邮箱登录，含频率限制(5次/15分钟)
+- 前台退出：`/logout`
+- 用户角色：注册用户角色为 `subscriber`（不能登录后台），只有 `admin` 角色能进 `/admin`
+- 数据导入：`/admin/import` 页面，支持上传 Typecho/WordPress 的 WXR XML 导出文件
+- 导入去重：按标题匹配，已存在的文章自动跳过
+- 后台侧边栏新增「数据导入」入口
+
+**新增文件**：
+- `app/Http/Front/AuthController.php`（前台注册/登录/退出）
+- `app/Http/Admin/ImportController.php`（数据导入）
+- `app/Views/auth/login.php`、`app/Views/auth/register.php`
+- `app/Views/admin/import/index.php`
 
 ### v1.0.6 详细变更
 
