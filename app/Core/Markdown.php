@@ -27,6 +27,9 @@ final class Markdown
             self::$converter = new MarkdownConverter($environment);
         }
 
-        return (string) self::$converter->convert($markdown);
+        $html = (string) self::$converter->convert($markdown);
+
+        // 对渲染结果做白名单过滤，删掉危险标签与危险属性
+        return HtmlPurifier::purify($html);
     }
 }
