@@ -27,7 +27,20 @@ $tabs = [
       <?php endforeach; ?>
     </div>
 
-    <div class="space-y-3">
+    <!-- 批量操作工具栏 + 评论列表（同一 form） -->
+    <form method="post" action="/admin/comments/bulk" class="space-y-3">
+      <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
+      <input type="hidden" name="back" value="<?= e($currentUrl) ?>" />
+      <div class="bg-white p-3 rounded-2xl border border-[#EAEAEA] flex flex-wrap items-center gap-2">
+        <select name="bulk_action" class="h-8 px-2 rounded-lg bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-700 focus:outline-none">
+          <option value="approve">批量批准</option>
+          <option value="spam">标记垃圾</option>
+          <option value="delete">批量删除</option>
+        </select>
+        <button type="submit" onclick="return confirm('确定对勾选的评论执行操作？')" class="h-8 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800">应用</button>
+        <span class="text-[11px] text-zinc-400">勾选评论后批量操作</span>
+      </div>
+
       <?php if ($comments === []): ?>
         <div class="bg-white p-10 sm:p-12 rounded-2xl border border-[#EAEAEA] text-center">
           <p class="text-xs text-zinc-400"><?= e($status === '' ? '还没有评论。' : '暂无该状态的评论。') ?></p>
@@ -39,6 +52,7 @@ $tabs = [
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EAEAEA] space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" name="ids[]" value="<?= (int) $comment['id'] ?>" class="w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-0 shrink-0 mt-0.5" />
               <div class="w-8 h-8 rounded-full bg-[#FAFAFA] border border-[#EAEAEA] flex items-center justify-center text-xs font-semibold text-zinc-700 shrink-0">
                 <?= e(mb_substr($comment['nickname'], 0, 1)) ?>
               </div>
@@ -96,7 +110,7 @@ $tabs = [
           </div>
         </div>
       <?php endforeach; ?>
-    </div>
+    </form>
 
     <!-- 分页导航 -->
     <?= $pager->toHtml('/admin/comments', ['status' => $status]) ?>

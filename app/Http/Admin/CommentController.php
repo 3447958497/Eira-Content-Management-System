@@ -129,6 +129,57 @@ final class CommentController extends Controller
     }
 
     /**
+     * 批量操作评论：批准 / 标记垃圾 / 删除。
+     * 通过 POST 的 ids 数组（复选框）传递评论 ID 列表。
+     */
+    public function bulk(): never
+    {
+        $this->guard();
+
+        $ids = Request::post('ids');
+        if (!is_array($ids) || $ids === []) {
+            $this->redirectBack('请先勾选要操作的评论', '/admin/comments', 'error');
+        }
+
+        // 清洗 ID，只保留正整数
+        $ids = array_values(array_filter(array_map('intval', $ids), static fn (int $v): bool => $v > 0));
+        if ($ids === []) {
+            $this->redirectBack('没有有效的评论 ID', '/admin/comments', 'error');
+        }
+
+        $action = Request::post('bulk_action');
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
+        $count = count($ids);
+        $message = match ($action) {
+            'approve' => Database::update(
+                Database::table('comments'),
+                ['status' => 'approved'],
+                '`id` IN (' . $placeholders . ') OR `parent_id` IN (' . $placeholders . ')',
+                array_merge($ids, $ids)
+            ) . ' 条评论已批准公开',
+            'spam' => Database::update(
+                Database::table('comments'),
+                ['status' => 'spam'],
+                '`id` IN (' . $placeholders . ')',
+                $ids
+            ) . ' 条评论已标记为垃圾',
+            'delete' => Database::delete(
+                Database::table('comments'),
+                '`id` IN (' . $placeholders . ') OR `parent_id` IN (' . $placeholders . ')',
+                array_merge($ids, $ids)
+            ) . ' 条评论已删除',
+            default => null,
+        };
+
+        if ($message === null) {
+            $this->redirectBack('未知的批量操作', '/admin/comments', 'error');
+        }
+
+        $this->redirectBack($message, '/admin/comments');
+    }
+
+    /**
      * 以博主身份回复评论：回复本身直接公开，被回复的评论也随之公开
      *
      * @param array<string, string> $params 路由参数

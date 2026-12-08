@@ -57,6 +57,7 @@ Router::post('/admin/tags/{id}/delete', [CategoryController::class, 'deleteTag']
 
 // 评论与头衔
 Router::get('/admin/comments', [CommentController::class, 'index']);
+Router::post('/admin/comments/bulk', [CommentController::class, 'bulk']);
 Router::post('/admin/comments/{id}/approve', [CommentController::class, 'approve']);
 Router::post('/admin/comments/{id}/spam', [CommentController::class, 'markSpam']);
 Router::post('/admin/comments/{id}/reply', [CommentController::class, 'reply']);
