@@ -20,6 +20,7 @@ use Eira\Http\Admin\ThemeController;
 use Eira\Http\Front\AuthController as FrontAuthController;
 use Eira\Http\Front\CommentController as FrontCommentController;
 use Eira\Http\Front\FeedController;
+use Eira\Http\Front\LikeController;
 use Eira\Http\Front\MediaController as FrontMediaController;
 use Eira\Http\Front\PageController as FrontPageController;
 use Eira\Http\Front\PostController as FrontPostController;
@@ -32,6 +33,7 @@ Router::get('/pages/{slug}', [FrontPageController::class, 'show']);
 Router::post('/comments', [FrontCommentController::class, 'store']);
 Router::get('/uploads/{year}/{month}/{file}', [FrontMediaController::class, 'show']);
 Router::get('/feed.xml', [FeedController::class, 'index']);
+Router::post('/like', [LikeController::class, 'toggle']);
 
 // 前台注册/登录
 Router::get('/register', [FrontAuthController::class, 'register']);

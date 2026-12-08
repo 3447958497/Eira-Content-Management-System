@@ -73,6 +73,13 @@ $pageSubtitle = '站点基础参数与评论审核规则';
       </span>
     </label>
 
+    <!-- 头像镜像源 -->
+    <div class="pt-3 border-t border-[#F1F5F9]">
+      <label class="block text-xs font-medium text-zinc-700 mb-1.5">头像镜像源</label>
+      <input type="url" name="avatar_mirror" value="<?= e($settings['avatar_mirror']) ?>" placeholder="https://weavatar.com/avatar/" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:bg-white" />
+      <p class="text-[11px] text-zinc-400 mt-1">默认 WeAvatar（QQ 邮箱自动取 QQ 头像），可改为其他镜像如 <code>https://cravatar.cn/avatar/</code></p>
+    </div>
+
     <div class="pt-3 border-t border-[#F1F5F9] flex justify-end">
       <button type="submit" class="flex items-center justify-center w-full sm:w-auto h-9 px-5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-medium transition">保存系统设置</button>
     </div>

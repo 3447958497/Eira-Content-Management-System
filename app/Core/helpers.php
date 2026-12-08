@@ -26,7 +26,7 @@ function redirect(string $location, int $status = 302): never
 /** 当前系统版本 */
 function eira_version(): string
 {
-    return '1.1.0';
+    return '1.1.1';
 }
 
 /** 把时间戳格式化为日期时间，未设置时显示为 — */
@@ -79,4 +79,18 @@ function eira_badge_pill(?array $badge): string
     }
 
     return '<span class="px-1.5 py-0.5 rounded text-[10px] font-medium border ' . e($badge['style']) . '">' . e($badge['name']) . '</span>';
+}
+
+/**
+ * 根据邮箱获取 WeAvatar 头像 URL。
+ * 镜像源可在后台系统设置中自定义，默认 https://weavatar.com/avatar/
+ * QQ 邮箱会自动返回 QQ 头像，其他邮箱依次尝试 Gravatar、社交头像，最后返回默认头像。
+ */
+function eira_avatar_url(string $email, int $size = 80): string
+{
+    $mirror = \Eira\Models\Setting::get('avatar_mirror', 'https://weavatar.com/avatar/');
+    $mirror = rtrim($mirror, '/') . '/';
+
+    $hash = hash('sha256', strtolower(trim($email)));
+    return $mirror . $hash . '?s=' . $size . '&d=identicon';
 }

@@ -54,10 +54,27 @@ final class CommentController
             }
         }
 
+        // 处理回复：访客通过 parent_id 回复某条评论
+        $parentId = (int) Request::post('parent_id');
+        if ($parentId > 0) {
+            $parent = Comment::find($parentId);
+            // 只有目标评论存在、且是同一篇文章/页面、且不是垃圾评论时才允许回复
+            if ($parent !== null
+                && (int) $parent['target_id'] === $targetId
+                && $parent['target_type'] === $targetType
+                && $parent['status'] !== 'spam'
+            ) {
+                // 回复已有评论的访客，其评论直接公开（不再走首次审核）
+                $status = 'approved';
+            } else {
+                $parentId = 0; // 无效的 parent_id，当作顶层评论
+            }
+        }
+
         Comment::create([
             'target_type' => $targetType,
             'target_id' => $targetId,
-            'parent_id' => null,
+            'parent_id' => $parentId > 0 ? $parentId : null,
             'user_id' => null,
             'nickname' => $nickname,
             'email' => $email,

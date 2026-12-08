@@ -28,6 +28,7 @@ final class SettingController extends Controller
                 'date_format' => (string) Setting::get('date_format', 'Y-m-d'),
                 'require_name_email' => Setting::get('require_name_email', '1') === '1',
                 'moderate_first_time' => Setting::get('moderate_first_time', '1') === '1',
+                'avatar_mirror' => (string) Setting::get('avatar_mirror', 'https://weavatar.com/avatar/'),
             ],
             'authUser' => Auth::user(),
         ]);
@@ -72,6 +73,14 @@ final class SettingController extends Controller
         Setting::set('date_format', $dateFormat);
         Setting::set('require_name_email', Request::post('require_name_email') === '1' ? '1' : '0');
         Setting::set('moderate_first_time', Request::post('moderate_first_time') === '1' ? '1' : '0');
+
+        // 头像镜像源：默认 WeAvatar，允许自定义其他镜像
+        $avatarMirror = Request::post('avatar_mirror');
+        if ($avatarMirror !== '' && self::isHttpUrl($avatarMirror)) {
+            Setting::set('avatar_mirror', rtrim($avatarMirror, '/') . '/');
+        } else {
+            Setting::set('avatar_mirror', 'https://weavatar.com/avatar/');
+        }
 
         $this->redirectWith('系统设置已保存', '/admin/settings');
     }

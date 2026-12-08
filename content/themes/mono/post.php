@@ -117,6 +117,11 @@ echo View::fetch('theme/header', [
       <?php endif; ?>
       <span>·</span>
       <span class="font-mono text-[11px]"><?= (int) $post['views'] ?> 次阅读</span>
+      <span>·</span>
+      <button type="button" id="like-btn" onclick="toggleLike()" class="inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-rose-600 transition">
+        <svg id="like-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        <span id="like-count"><?= (int) ($post['likes_count'] ?? 0) ?></span> 赞
+      </button>
     </div>
     <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 leading-snug">
       <?= e($post['title']) ?>
@@ -161,14 +166,20 @@ echo View::fetch('theme/header', [
         $renderComment = static function (array $c, bool $isReply = false) use (&$renderComment, $childrenMap): void {
             $badge = Badge::forComment($c);
             $nickname = (string) $c['nickname'];
+            $email = (string) ($c['email'] ?? '');
+            $avatarUrl = $email !== '' ? eira_avatar_url($email, 56) : '';
             ?>
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-[#EAEAEA] space-y-2.5 <?= $isReply ? 'ml-0 sm:ml-9 border-dashed' : '' ?>">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <!-- 基于昵称首字母的极简头像 -->
-                <div class="w-7 h-7 rounded-full bg-[#FAFAFA] border border-[#EAEAEA] flex items-center justify-center text-xs font-semibold text-zinc-700 shrink-0">
-                  <?= e(mb_substr($nickname, 0, 1)) ?>
-                </div>
+                <!-- WeAvatar 头像（QQ 邮箱自动取 QQ 头像） -->
+                <?php if ($avatarUrl !== ''): ?>
+                  <img src="<?= e($avatarUrl) ?>" alt="<?= e($nickname) ?>" loading="lazy" class="w-7 h-7 rounded-full object-cover border border-[#EAEAEA] shrink-0" />
+                <?php else: ?>
+                  <div class="w-7 h-7 rounded-full bg-[#FAFAFA] border border-[#EAEAEA] flex items-center justify-center text-xs font-semibold text-zinc-700 shrink-0">
+                    <?= e(mb_substr($nickname, 0, 1)) ?>
+                  </div>
+                <?php endif; ?>
                 <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                   <span class="text-xs font-semibold text-zinc-900"><?= e($nickname) ?></span>
                   <?php if ($badge !== null): ?>
@@ -178,6 +189,10 @@ echo View::fetch('theme/header', [
               </div>
               <div class="flex items-center gap-2.5 shrink-0">
                 <time class="text-[11px] font-mono text-zinc-400"><?= e(eira_date(isset($c['created_at']) ? (int) $c['created_at'] : null, 'Y-m-d H:i')) ?></time>
+                <!-- 回复按钮（只有顶层评论显示，访客可回复） -->
+                <?php if (!$isReply): ?>
+                  <button type="button" onclick="replyTo(<?= (int) $c['id'] ?>, <?= json_encode($nickname, JSON_UNESCAPED_UNICODE) ?>)" class="text-[11px] text-zinc-400 hover:text-zinc-700">回复</button>
+                <?php endif; ?>
               </div>
             </div>
 
@@ -200,15 +215,17 @@ echo View::fetch('theme/header', [
     </div>
 
     <!-- 发表评论表单：提交到 POST /comments -->
-    <form method="post" action="/comments" class="p-4 sm:p-5 rounded-2xl bg-[#FAFAFA] border border-[#EAEAEA] space-y-3.5">
+    <form id="comment-form" method="post" action="/comments" class="p-4 sm:p-5 rounded-2xl bg-[#FAFAFA] border border-[#EAEAEA] space-y-3.5">
       <!-- 隐藏字段：目标文章与 CSRF -->
       <input type="hidden" name="target_type" value="post" />
       <input type="hidden" name="target_id" value="<?= $postId ?>" />
       <input type="hidden" name="csrf" value="<?= e($csrf ?? '') ?>" />
       <input type="hidden" name="redirect_to" value="<?= e($postUrl) ?>" />
+      <input type="hidden" name="parent_id" id="parent-id" value="" />
 
       <div class="flex items-center justify-between">
-        <h3 class="text-xs font-semibold text-zinc-900">发表新评论</h3>
+        <h3 class="text-xs font-semibold text-zinc-900" id="comment-form-title">发表新评论</h3>
+        <button type="button" id="cancel-reply" class="hidden text-[11px] text-zinc-400 hover:text-zinc-700">取消回复</button>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -237,6 +254,44 @@ echo View::fetch('theme/header', [
         <button type="submit" class="h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition shrink-0">提交评论</button>
       </div>
     </form>
+
+    <script>
+    function replyTo(commentId, nickname) {
+      document.getElementById('parent-id').value = commentId;
+      document.getElementById('comment-form-title').textContent = '回复 @' + nickname;
+      document.getElementById('cancel-reply').classList.remove('hidden');
+      document.getElementById('comment-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('cmt-content').focus();
+    }
+    document.getElementById('cancel-reply').addEventListener('click', function() {
+      document.getElementById('parent-id').value = '';
+      document.getElementById('comment-form-title').textContent = '发表新评论';
+      this.classList.add('hidden');
+    });
+
+    // 点赞
+    function toggleLike() {
+      fetch('/like', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'post_id=<?= $postId ?>&_token=<?= e($csrf ?? '') ?>'
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.ok) {
+          document.getElementById('like-count').textContent = data.likes;
+          const icon = document.getElementById('like-icon');
+          if (data.liked) {
+            icon.setAttribute('fill', 'currentColor');
+            document.getElementById('like-btn').classList.add('text-rose-600');
+          } else {
+            icon.setAttribute('fill', 'none');
+            document.getElementById('like-btn').classList.remove('text-rose-600');
+          }
+        }
+      });
+    }
+    </script>
   </section>
 </article>
 

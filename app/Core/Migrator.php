@@ -136,6 +136,14 @@ final class Migrator
                     Badge::create($badge);
                 }
             },
+            3 => function (): void {
+                // 给 posts 表加 likes_count 字段（点赞数），默认 0
+                if (!Schema::hasColumn('posts', 'likes_count')) {
+                    $isSqlite = Schema::isSqlite();
+                    $type = $isSqlite ? 'INTEGER DEFAULT 0' : 'BIGINT DEFAULT 0';
+                    Database::run('ALTER TABLE `' . Database::table('posts') . '` ADD COLUMN `likes_count` ' . $type);
+                }
+            },
         ];
     }
 
