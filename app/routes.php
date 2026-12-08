@@ -13,6 +13,7 @@ use Eira\Http\Admin\PageController;
 use Eira\Http\Admin\PluginController;
 use Eira\Http\Admin\PostController;
 use Eira\Http\Admin\SettingController;
+use Eira\Http\Admin\UserController;
 use Eira\Http\Admin\ThemeController;
 
 // 前台
@@ -97,3 +98,8 @@ Router::post('/admin/settings/profile', [SettingController::class, 'saveProfile'
 // 数据导入
 Router::get('/admin/import', [ImportController::class, 'index']);
 Router::post('/admin/import/upload', [ImportController::class, 'upload']);
+
+// 用户管理
+Router::get('/admin/users', [UserController::class, 'index']);
+Router::post('/admin/users/{id}/role', [UserController::class, 'updateRole']);
+Router::post('/admin/users/{id}/delete', [UserController::class, 'delete']);

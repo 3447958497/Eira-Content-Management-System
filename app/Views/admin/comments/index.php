@@ -27,8 +27,8 @@ $tabs = [
       <?php endforeach; ?>
     </div>
 
-    <!-- 批量操作工具栏 + 评论列表（同一 form） -->
-    <form method="post" action="/admin/comments/bulk" class="space-y-3">
+    <!-- 批量操作工具栏（独立 form，用 id 与勾选框关联） -->
+    <form id="bulk-form" method="post" action="/admin/comments/bulk" class="space-y-3">
       <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
       <input type="hidden" name="back" value="<?= e($currentUrl) ?>" />
       <div class="bg-white p-3 rounded-2xl border border-[#EAEAEA] flex flex-wrap items-center gap-2">
@@ -40,6 +40,7 @@ $tabs = [
         <button type="submit" onclick="return confirm('确定对勾选的评论执行操作？')" class="h-8 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800">应用</button>
         <span class="text-[11px] text-zinc-400">勾选评论后批量操作</span>
       </div>
+    </form>
 
       <?php if ($comments === []): ?>
         <div class="bg-white p-10 sm:p-12 rounded-2xl border border-[#EAEAEA] text-center">
@@ -52,7 +53,8 @@ $tabs = [
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EAEAEA] space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <input type="checkbox" name="ids[]" value="<?= (int) $comment['id'] ?>" class="w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-0 shrink-0 mt-0.5" />
+              <!-- 勾选框独立放在批量 form 里，用 form 属性关联 -->
+              <input type="checkbox" name="ids[]" value="<?= (int) $comment['id'] ?>" form="bulk-form" class="w-4 h-4 rounded border-zinc-300 text-zinc-900 focus:ring-0 shrink-0 mt-0.5" />
               <div class="w-8 h-8 rounded-full bg-[#FAFAFA] border border-[#EAEAEA] flex items-center justify-center text-xs font-semibold text-zinc-700 shrink-0">
                 <?= e(mb_substr($comment['nickname'], 0, 1)) ?>
               </div>
@@ -110,7 +112,6 @@ $tabs = [
           </div>
         </div>
       <?php endforeach; ?>
-    </form>
 
     <!-- 分页导航 -->
     <?= $pager->toHtml('/admin/comments', ['status' => $status]) ?>
