@@ -115,6 +115,11 @@ $statusLabels = [
         <input type="url" name="url" required maxlength="255" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:border-zinc-400" placeholder="https://example.com" />
       </div>
       <div>
+        <label class="block text-[11px] font-medium text-zinc-500 mb-1.5">站长邮箱（用于获取头像）</label>
+        <input type="email" name="email" maxlength="255" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:border-zinc-400" placeholder="admin@example.com" />
+        <p class="text-[10px] text-zinc-400 mt-1">填写后前台友链卡片将显示该邮箱对应的 WeAvatar 头像</p>
+      </div>
+      <div>
         <label class="block text-[11px] font-medium text-zinc-500 mb-1.5">简介</label>
         <textarea name="description" rows="3" maxlength="200" class="w-full p-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:border-zinc-400 resize-y" placeholder="一句话介绍这个站点"></textarea>
       </div>

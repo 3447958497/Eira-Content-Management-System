@@ -19,38 +19,38 @@ $pageActions = '<button type="button" onclick="document.getElementById(\'media-u
       <?php if ($attachments === []): ?>
         <div class="py-14 text-center text-xs text-zinc-400">附件库还是空的，点击"+ 上传附件"上传第一个文件。</div>
       <?php else: ?>
-        <!-- 批量操作工具栏（始终可见） -->
-        <div id="bulk-toolbar" class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-zinc-900 text-white text-xs shadow-lg shadow-zinc-900/20 border border-zinc-700">
+        <!-- 批量操作工具栏（浅色轻量风格） -->
+        <div id="bulk-toolbar" class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs">
           <div class="flex items-center gap-3 shrink-0">
-            <span id="bulk-count" class="font-medium">已选 0 项</span>
-            <span class="text-zinc-500">|</span>
-            <label class="flex items-center gap-1.5 cursor-pointer text-zinc-300 hover:text-white">
-              <input type="checkbox" id="media-select-all" onchange="toggleSelectAll(this)" class="w-3.5 h-3.5 rounded border-zinc-600 bg-zinc-800 text-white focus:ring-0" />
+            <span id="bulk-count" class="font-medium text-zinc-600">已选 0 项</span>
+            <span class="text-zinc-300">|</span>
+            <label class="flex items-center gap-1.5 cursor-pointer text-zinc-500 hover:text-zinc-900">
+              <input type="checkbox" id="media-select-all" onchange="toggleSelectAll(this)" class="w-3.5 h-3.5 rounded border-zinc-300 text-zinc-900 focus:ring-0" />
               全选
             </label>
-            <button type="button" onclick="invertSelection()" class="text-zinc-300 hover:text-white">反选</button>
+            <button type="button" onclick="invertSelection()" class="text-zinc-400 hover:text-zinc-700">反选</button>
           </div>
           <div class="flex items-center gap-2 flex-wrap justify-end">
-            <button type="button" onclick="copySelectedUrls()" class="h-8 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] transition">复制外链</button>
+            <button type="button" onclick="copySelectedUrls()" class="h-7 px-2.5 rounded-lg bg-white border border-[#EAEAEA] text-[11px] font-medium text-zinc-700 hover:border-zinc-400 transition">复制外链</button>
             <form method="post" action="/admin/media/batch-compress" onsubmit="return confirm('确定压缩选中的图片？超限图片将等比缩小。')" class="shrink-0">
               <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
               <div class="bulk-ids-container"></div>
-              <button type="submit" class="h-8 px-3 rounded-lg bg-blue-500/30 hover:bg-blue-500/50 text-[11px] transition">压缩图片</button>
+              <button type="submit" class="h-7 px-2.5 rounded-lg bg-blue-50 text-blue-600 border border-blue-100 text-[11px] font-medium hover:bg-blue-100 transition">压缩图片</button>
             </form>
             <form method="post" action="/admin/media/batch-convert-webp" onsubmit="return confirm('确定将选中的 JPG/PNG 转为 WebP？原文件将被替换。')" class="shrink-0">
               <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
               <div class="bulk-ids-container"></div>
-              <button type="submit" class="h-8 px-3 rounded-lg bg-green-500/30 hover:bg-green-500/50 text-[11px] transition">转 WebP</button>
+              <button type="submit" class="h-7 px-2.5 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 text-[11px] font-medium hover:bg-emerald-100 transition">转 WebP</button>
             </form>
             <form method="post" action="/admin/media/batch-delete" onsubmit="return confirm('确定删除选中的附件？删除后无法恢复。')" class="shrink-0">
               <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
               <div class="bulk-ids-container"></div>
-              <button type="submit" class="h-8 px-3 rounded-lg bg-rose-500/30 hover:bg-rose-500/50 text-[11px] transition">删除</button>
+              <button type="submit" class="h-7 px-2.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-[11px] font-medium hover:bg-rose-100 transition">删除</button>
             </form>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
           <?php foreach ($attachments as $item): ?>
             <?php
             $mime = (string) $item['mime_type'];
@@ -69,14 +69,14 @@ $pageActions = '<button type="button" onclick="document.getElementById(\'media-u
               'size' => eira_size((int) $item['size']),
             ];
             ?>
-            <div class="relative rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] overflow-hidden flex flex-col justify-between attachment-card" data-id="<?= (int) $item['id'] ?>">
-              <label class="absolute top-2 left-2 z-10 bg-white/90 rounded p-1 cursor-pointer shadow-sm">
-                <input type="checkbox" class="attachment-checkbox rounded border-[#EAEAEA]" value="<?= (int) $item['id'] ?>" onchange="updateBulkToolbar()" />
+            <div class="relative group rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] overflow-hidden flex flex-col justify-between attachment-card" data-id="<?= (int) $item['id'] ?>">
+              <label class="absolute top-1.5 left-1.5 z-10 w-4 h-4 bg-white rounded shadow-sm flex items-center justify-center cursor-pointer">
+                <input type="checkbox" class="attachment-checkbox w-3 h-3 rounded border-zinc-300 text-zinc-900 focus:ring-0" value="<?= (int) $item['id'] ?>" onchange="updateBulkToolbar()" />
               </label>
 
               <div class="aspect-video bg-zinc-900 border-b border-[#EAEAEA] flex items-center justify-center overflow-hidden cursor-pointer" onclick='openLightbox(<?= json_encode($lbData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>)'>
                 <?php if ($isImage): ?>
-                  <img src="<?= e($thumbUrl) ?>" alt="<?= e($item['filename']) ?>" loading="lazy" class="w-full h-full object-cover" />
+                  <img src="<?= e($thumbUrl) ?>" data-original="<?= e($item['url']) ?>" alt="<?= e($item['filename']) ?>" loading="lazy" class="w-full h-full object-cover" />
                 <?php elseif ($isVideo): ?>
                   <video src="<?= e($item['url']) ?>" preload="metadata" class="w-full h-full object-contain" muted></video>
                 <?php elseif ($isAudio): ?>
@@ -196,20 +196,30 @@ $pageActions = '<button type="button" onclick="document.getElementById(\'media-u
   </div>
 </div>
 
-<!-- 灯箱预览（重做版） -->
-<div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/95 flex items-center justify-center" onclick="closeLightboxOnBg(event)">
-  <button type="button" onclick="closeLightbox()" class="absolute top-4 right-4 text-white/70 hover:text-white text-3xl w-12 h-12 flex items-center justify-center rounded-full hover:bg-white/10 transition z-10">×</button>
+<!-- 灯箱预览 -->
+<div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center" onclick="closeLightboxOnBg(event)">
+  <!-- 关闭按钮（白底圆形，醒目） -->
+  <button type="button" onclick="closeLightbox()" class="absolute top-4 right-4 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 transition z-20">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+  </button>
 
-  <button type="button" id="lightbox-prev" onclick="navLightbox(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-4xl w-14 h-14 flex items-center justify-center rounded-full hover:bg-white/10 transition z-10">‹</button>
-  <button type="button" id="lightbox-next" onclick="navLightbox(1)" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-4xl w-14 h-14 flex items-center justify-center rounded-full hover:bg-white/10 transition z-10">›</button>
+  <!-- 左右切换（白底圆形按钮） -->
+  <button type="button" id="lightbox-prev" onclick="navLightbox(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white rounded-full shadow-lg flex items-center justify-center text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition z-20">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+  </button>
+  <button type="button" id="lightbox-next" onclick="navLightbox(1)" class="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white rounded-full shadow-lg flex items-center justify-center text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition z-20">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+  </button>
 
-  <div class="w-full h-full flex flex-col items-center justify-center gap-4 px-4" onclick="event.stopPropagation()">
-    <div id="lightbox-content" class="flex items-center justify-center w-full" style="max-height:85vh;">
+  <!-- 预览内容区：图片留白圆角，不直接扑脸上 -->
+  <div class="flex flex-col items-center gap-4 px-16 max-h-full" onclick="event.stopPropagation()">
+    <div id="lightbox-content" class="flex items-center justify-center" style="max-height:82vh;">
       <!-- 动态填充 -->
     </div>
-    <div class="text-white/80 text-xs text-center space-y-1">
-      <div id="lightbox-filename" class="text-sm font-medium"></div>
-      <div id="lightbox-size" class="text-white/40"></div>
+    <!-- 底部信息栏（半透明黑底白字） -->
+    <div class="bg-black/60 rounded-xl px-4 py-2 text-center space-y-0.5">
+      <div id="lightbox-filename" class="text-white text-xs font-medium truncate max-w-md"></div>
+      <div id="lightbox-size" class="text-white/50 text-[10px]"></div>
     </div>
   </div>
 </div>
@@ -291,7 +301,8 @@ function openLightbox(data) {
     const filename = card.querySelector('.text-xs.font-medium').textContent;
     const sizeText = card.querySelector('.font-mono span').textContent;
     if (img) {
-      lightboxItems.push({ type: 'image', url: img.src, filename: filename, size: sizeText });
+      const original = img.getAttribute('data-original') || img.src;
+      lightboxItems.push({ type: 'image', url: original, filename: filename, size: sizeText });
     } else if (video) {
       lightboxItems.push({ type: 'video', url: video.src, filename: filename, size: sizeText });
     } else {
@@ -314,7 +325,7 @@ function renderLightbox() {
   document.getElementById('lightbox-size').textContent = item.size;
 
   if (item.type === 'image') {
-    content.innerHTML = '<img src="' + item.url + '" style="max-width:100%; max-height:82vh; width:auto; height:auto; object-contain;" />';
+    content.innerHTML = '<img src="' + item.url + '" style="max-width:100%; max-height:82vh; width:auto; height:auto; object-contain; border-radius:0.75rem; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);" />';
   } else if (item.type === 'video') {
     content.innerHTML = '<video src="' + item.url + '" controls autoplay style="max-width:100%; max-height:82vh;" class="w-full"></video>';
   } else {

@@ -45,6 +45,7 @@ final class LinkController extends Controller
 
         $name = trim(Request::post('name'));
         $url = trim(Request::post('url'));
+        $email = trim(Request::post('email', ''));
         $description = trim(Request::post('description'));
 
         if ($name === '' || $url === '') {
@@ -53,12 +54,15 @@ final class LinkController extends Controller
         if (!preg_match('#^https?://#i', $url)) {
             $this->redirectBack('站点地址必须以 http:// 或 https:// 开头', '/admin/links', 'error');
         }
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->redirectBack('站长邮箱格式不正确', '/admin/links', 'error');
+        }
 
         Link::create([
             'name' => mb_substr($name, 0, 60),
             'url' => mb_substr($url, 0, 255),
             'description' => $description !== '' ? mb_substr($description, 0, 200) : null,
-            'email' => null,
+            'email' => $email !== '' ? mb_substr($email, 0, 255) : null,
             'status' => 'approved',
             'sort_order' => (int) Request::post('sort_order'),
             'created_at' => time(),
