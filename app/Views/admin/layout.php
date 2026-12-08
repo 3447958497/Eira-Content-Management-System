@@ -37,6 +37,34 @@ $displayName = $authUser['display_name'] ?? '';
   <title><?= e($pageTitle) ?> · <?= e(Eira\Models\Setting::get('site_title')) ?></title>
   <meta name="csrf-token" content="<?= e($csrf) ?>" />
   <link rel="stylesheet" href="/assets/admin.css" />
+  <style>
+    /* 后台深色模式覆盖（集中式，避免逐组件打 dark: 前缀） */
+    html.dark body { background: #18181B; color: #E4E4E7; }
+    html.dark .bg-white { background-color: #27272A !important; }
+    html.dark .bg-\[\#FAFAFA\] { background-color: #1F1F23 !important; }
+    html.dark .bg-\[\#F5F5F5\] { background-color: #1F1F23 !important; }
+    html.dark .border-\[\#EAEAEA\] { border-color: #3F3F46 !important; }
+    html.dark .border-\[\#EAEAEA\] { border-color: #3F3F46 !important; }
+    html.dark .text-zinc-900 { color: #E4E4E7 !important; }
+    html.dark .text-zinc-800 { color: #D4D4D8 !important; }
+    html.dark .text-zinc-700 { color: #C4C4C8 !important; }
+    html.dark .text-zinc-600 { color: #A1A1AA !important; }
+    html.dark .text-zinc-500 { color: #8E8E93 !important; }
+    html.dark .text-zinc-400 { color: #71717A !important; }
+    html.dark input, html.dark select, html.dark textarea { background-color: #27272A !important; border-color: #3F3F46 !important; color: #E4E4E7 !important; }
+    html.dark .hover\:bg-zinc-100:hover { background-color: #3F3F46 !important; }
+    html.dark .hover\:bg-zinc-50:hover { background-color: #27272A !important; }
+    html.dark .bg-white\/95 { background-color: #27272A !important; }
+  </style>
+  <script>
+    // 后台黑白模式偏好初始化
+    (function() {
+      var saved = localStorage.getItem('eira-admin-theme') || 'light';
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
 </head>
 <body class="bg-[#FAFAFA] text-zinc-900 font-sans antialiased selection:bg-zinc-900 selection:text-white overflow-x-hidden">
 
@@ -99,9 +127,14 @@ $displayName = $authUser['display_name'] ?? '';
               <div class="text-[11px] text-zinc-400 truncate"><?= e($roleLabels[$authUser['role'] ?? 'admin'] ?? '管理员') ?></div>
             </div>
           </div>
-          <a href="/admin/logout" title="退出登录" class="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 shrink-0">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          </a>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="toggleAdminTheme()" title="切换黑白模式" class="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <a href="/admin/logout" title="退出登录" class="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </a>
+          </div>
         </div>
       </div>
     </aside>
@@ -133,6 +166,13 @@ $displayName = $authUser['display_name'] ?? '';
   <div id="toast-container" class="fixed bottom-5 right-4 left-4 sm:left-auto sm:right-5 z-[60] flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
 
   <script>
+    // 后台黑白模式切换
+    function toggleAdminTheme() {
+      var html = document.documentElement;
+      var isDark = html.classList.toggle('dark');
+      localStorage.setItem('eira-admin-theme', isDark ? 'dark' : 'light');
+    }
+
     function toggleMobileSidebar(forceClose = false) {
       var sidebar = document.getElementById('sidebar');
       var backdrop = document.getElementById('mobile-sidebar-backdrop');

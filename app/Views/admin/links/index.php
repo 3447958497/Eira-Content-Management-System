@@ -69,6 +69,7 @@ $statusLabels = [
 
         <!-- 操作按钮：按当前状态给出可用动作 -->
         <div class="flex items-center flex-wrap gap-2 pt-1">
+          <button type="button" onclick='openEditModal(<?= json_encode($link, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>)' class="h-8 px-3 rounded-lg bg-white border border-[#EAEAEA] text-zinc-600 text-xs font-medium hover:bg-zinc-50 transition">编辑</button>
           <?php if ($link['status'] !== 'approved'): ?>
             <form method="post" action="/admin/links/<?= (int) $link['id'] ?>/status" class="inline">
               <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
@@ -133,3 +134,60 @@ $statusLabels = [
     </form>
   </div>
 </div>
+
+<!-- 编辑友链弹窗 -->
+<div id="edit-modal" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-zinc-900/30 backdrop-blur-[1px]" onclick="closeEditModal()"></div>
+  <div class="relative z-10 w-full max-w-lg mx-auto mt-10 sm:mt-20 px-3 sm:px-4">
+    <form id="edit-form" method="post" action="" class="bg-white rounded-2xl border border-[#EAEAEA] shadow-xl overflow-hidden flex flex-col max-h-[85vh]">
+      <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
+      <div class="px-5 py-4 border-b border-[#EAEAEA] flex items-center justify-between shrink-0">
+        <h3 class="text-sm font-semibold text-zinc-900">编辑友链</h3>
+        <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs overflow-y-auto">
+        <div>
+          <label class="block text-[11px] font-medium text-zinc-500 mb-1.5">站点名称 *</label>
+          <input name="name" id="edit-name" required maxlength="60" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:border-zinc-400" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-zinc-500 mb-1.5">站点地址 *</label>
+          <input type="url" name="url" id="edit-url" required maxlength="255" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:border-zinc-400" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-zinc-500 mb-1.5">站长邮箱</label>
+          <input type="email" name="email" id="edit-email" maxlength="255" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:border-zinc-400" placeholder="用于获取 WeAvatar 头像" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-zinc-500 mb-1.5">简介</label>
+          <textarea name="description" id="edit-description" rows="3" maxlength="200" class="w-full p-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:border-zinc-400 resize-y"></textarea>
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-zinc-500 mb-1.5">排序值</label>
+          <input type="number" name="sort_order" id="edit-sort" value="0" min="0" max="999" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:border-zinc-400" />
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-[#FAFAFA] border-t border-[#EAEAEA] flex justify-end gap-2 shrink-0">
+        <button type="button" onclick="closeEditModal()" class="h-9 px-4 rounded-xl border border-[#EAEAEA] bg-white text-xs font-medium text-zinc-600">取消</button>
+        <button type="submit" class="h-9 px-4 rounded-xl bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800">保存修改</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openEditModal(link) {
+  document.getElementById('edit-form').action = '/admin/links/' + link.id + '/update';
+  document.getElementById('edit-name').value = link.name || '';
+  document.getElementById('edit-url').value = link.url || '';
+  document.getElementById('edit-email').value = link.email || '';
+  document.getElementById('edit-description').value = link.description || '';
+  document.getElementById('edit-sort').value = link.sort_order || 0;
+  document.getElementById('edit-modal').classList.remove('hidden');
+}
+function closeEditModal() {
+  document.getElementById('edit-modal').classList.add('hidden');
+}
+</script>

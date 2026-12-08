@@ -71,6 +71,43 @@ final class LinkController extends Controller
         $this->redirectWith('友链已添加', '/admin/links');
     }
 
+    /** 编辑一条友链（修改 name/url/email/description/sort_order） */
+    public function update(array $params): never
+    {
+        $this->guard();
+
+        $id = (int) ($params['id'] ?? 0);
+        $link = Link::find($id);
+        if ($link === null) {
+            $this->redirectBack('友链不存在', '/admin/links', 'error');
+        }
+
+        $name = trim(Request::post('name'));
+        $url = trim(Request::post('url'));
+        $email = trim(Request::post('email', ''));
+        $description = trim(Request::post('description'));
+
+        if ($name === '' || $url === '') {
+            $this->redirectBack('请填写站点名称与地址', '/admin/links', 'error');
+        }
+        if (!preg_match('#^https?://#i', $url)) {
+            $this->redirectBack('站点地址必须以 http:// 或 https:// 开头', '/admin/links', 'error');
+        }
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->redirectBack('站长邮箱格式不正确', '/admin/links', 'error');
+        }
+
+        Link::update($id, [
+            'name' => mb_substr($name, 0, 60),
+            'url' => mb_substr($url, 0, 255),
+            'description' => $description !== '' ? mb_substr($description, 0, 200) : null,
+            'email' => $email !== '' ? mb_substr($email, 0, 255) : null,
+            'sort_order' => (int) Request::post('sort_order'),
+        ]);
+
+        $this->redirectWith('友链已更新', '/admin/links');
+    }
+
     /** 修改状态：approved / rejected / pending */
     public function updateStatus(array $params): never
     {

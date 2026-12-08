@@ -29,7 +29,6 @@ final class SettingController extends Controller
                 'require_name_email' => Setting::get('require_name_email', '1') === '1',
                 'moderate_first_time' => Setting::get('moderate_first_time', '1') === '1',
                 'avatar_mirror' => (string) Setting::get('avatar_mirror', 'https://weavatar.com/avatar/'),
-                'upload_max_size_mb' => (string) Setting::get('upload_max_size_mb', '20'),
             ],
             'authUser' => Auth::user(),
         ]);
@@ -52,18 +51,13 @@ final class SettingController extends Controller
         }
         $timezone = Request::post('timezone');
         $dateFormat = Request::post('date_format');
-        $uploadMaxMb = Request::post('upload_max_size_mb');
-        if ($uploadMaxMb === '') {
-            $uploadMaxMb = '20';
-        }
 
         $error = match (true) {
             $title === '' => '请填写站点名称',
             $url !== '' && !self::isHttpUrl($url) => '站点地址必须是以 http:// 或 https:// 开头的合法地址',
             !ctype_digit($perPage) || (int) $perPage < 1 || (int) $perPage > 100 => '每页文章显示数必须是 1 到 100 的整数',
             !ctype_digit($commentsPerPage) || (int) $commentsPerPage < 1 || (int) $commentsPerPage > 100 => '每页评论显示数必须是 1 到 100 的整数',
-            !ctype_digit($uploadMaxMb) || (int) $uploadMaxMb < 1 || (int) $uploadMaxMb > 200 => '附件上传上限必须是 1 到 200 的整数（MB）',
-            $dateFormat === '' => '请填写日期格式',
+            $dateFormat === '' => '请选择日期格式',
             default => null,
         };
         if ($error !== null) {
@@ -79,7 +73,6 @@ final class SettingController extends Controller
         Setting::set('date_format', $dateFormat);
         Setting::set('require_name_email', Request::post('require_name_email') === '1' ? '1' : '0');
         Setting::set('moderate_first_time', Request::post('moderate_first_time') === '1' ? '1' : '0');
-        Setting::set('upload_max_size_mb', (string) (int) $uploadMaxMb);
 
         // 头像镜像源：默认 WeAvatar，允许自定义其他镜像
         $avatarMirror = Request::post('avatar_mirror');

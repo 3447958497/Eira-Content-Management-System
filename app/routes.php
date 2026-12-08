@@ -94,6 +94,7 @@ Router::post('/admin/media/settings', [MediaController::class, 'saveSettings']);
 // 友情链接
 Router::get('/admin/links', [\Eira\Http\Admin\LinkController::class, 'index']);
 Router::post('/admin/links/store', [\Eira\Http\Admin\LinkController::class, 'store']);
+Router::post('/admin/links/{id}/update', [\Eira\Http\Admin\LinkController::class, 'update']);
 Router::post('/admin/links/{id}/status', [\Eira\Http\Admin\LinkController::class, 'updateStatus']);
 Router::post('/admin/links/{id}/delete', [\Eira\Http\Admin\LinkController::class, 'delete']);
 

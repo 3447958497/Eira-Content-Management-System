@@ -39,11 +39,46 @@ $pageSubtitle = '站点基础参数与评论审核规则';
       </label>
       <label class="block">
         <span class="block font-medium text-zinc-700 mb-1.5">时区</span>
-        <input name="timezone" type="text" maxlength="100" placeholder="Asia/Shanghai" value="<?= e($settings['timezone']) ?>" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] font-mono text-zinc-800 focus:outline-none focus:bg-white" />
+        <select name="timezone" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white">
+          <?php
+          $tzChoices = [
+            'Asia/Shanghai' => '中国标准时间 (Asia/Shanghai)',
+            'Asia/Hong_Kong' => '香港 (Asia/Hong_Kong)',
+            'Asia/Taipei' => '台北 (Asia/Taipei)',
+            'Asia/Tokyo' => '东京 (Asia/Tokyo)',
+            'Asia/Singapore' => '新加坡 (Asia/Singapore)',
+            'Asia/Seoul' => '首尔 (Asia/Seoul)',
+            'Australia/Sydney' => '悉尼 (Australia/Sydney)',
+            'Europe/London' => '伦敦 (Europe/London)',
+            'Europe/Paris' => '巴黎 (Europe/Paris)',
+            'America/New_York' => '纽约 (America/New_York)',
+            'America/Chicago' => '芝加哥 (America/Chicago)',
+            'America/Los_Angeles' => '洛杉矶 (America/Los_Angeles)',
+            'UTC' => 'UTC 协调世界时',
+          ];
+          foreach ($tzChoices as $val => $label):
+          ?>
+            <option value="<?= e($val) ?>"<?= $settings['timezone'] === $val ? ' selected' : '' ?>><?= e($label) ?></option>
+          <?php endforeach; ?>
+        </select>
       </label>
       <label class="block">
         <span class="block font-medium text-zinc-700 mb-1.5">日期格式</span>
-        <input name="date_format" type="text" maxlength="50" placeholder="Y-m-d" value="<?= e($settings['date_format']) ?>" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] font-mono text-zinc-800 focus:outline-none focus:bg-white" />
+        <select name="date_format" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white">
+          <?php
+          $dfChoices = [
+            'Y-m-d' => '2026-12-09 (Y-m-d)',
+            'Y-m-d H:i' => '2026-12-09 14:30 (Y-m-d H:i)',
+            'm/d/Y' => '12/09/2026 (m/d/Y)',
+            'd/m/Y' => '09/12/2026 (d/m/Y)',
+            'Y年m月d日' => '2026年12月09日',
+            'Y年m月d日 H:i' => '2026年12月09日 14:30',
+          ];
+          foreach ($dfChoices as $val => $label):
+          ?>
+            <option value="<?= e($val) ?>"<?= $settings['date_format'] === $val ? ' selected' : '' ?>><?= e($label) ?></option>
+          <?php endforeach; ?>
+        </select>
       </label>
     </div>
     <p class="text-[11px] text-zinc-400">日期格式参考 PHP date() 语法，如 <code>Y-m-d H:i</code>、<code>m/d/Y</code>。时区参考 PHP 时区列表，如 <code>Asia/Shanghai</code>、<code>Asia/Tokyo</code>。</p>
@@ -78,13 +113,6 @@ $pageSubtitle = '站点基础参数与评论审核规则';
       <label class="block text-xs font-medium text-zinc-700 mb-1.5">头像镜像源</label>
       <input type="url" name="avatar_mirror" value="<?= e($settings['avatar_mirror']) ?>" placeholder="https://weavatar.com/avatar/" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:bg-white" />
       <p class="text-[11px] text-zinc-400 mt-1">默认 WeAvatar（QQ 邮箱自动取 QQ 头像），可改为其他镜像如 <code>https://cravatar.cn/avatar/</code></p>
-    </div>
-
-    <!-- 附件库上传限制 -->
-    <div class="pt-3 border-t border-[#F1F5F9]">
-      <label class="block text-xs font-medium text-zinc-700 mb-1.5">附件单个文件大小上限（MB）</label>
-      <input type="number" name="upload_max_size_mb" min="1" max="200" step="1" value="<?= e($settings['upload_max_size_mb']) ?>" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-xs text-zinc-900 focus:outline-none focus:bg-white" />
-      <p class="text-[11px] text-zinc-400 mt-1">与 PHP 服务器上传限制两者取小；范围 1 ~ 200 MB</p>
     </div>
 
     <div class="pt-3 border-t border-[#F1F5F9] flex justify-end">
