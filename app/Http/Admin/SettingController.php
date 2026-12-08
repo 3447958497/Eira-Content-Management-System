@@ -23,6 +23,9 @@ final class SettingController extends Controller
                 'site_subtitle' => (string) Setting::get('site_subtitle', ''),
                 'site_url' => (string) Setting::get('site_url', ''),
                 'posts_per_page' => (string) Setting::get('posts_per_page', '10'),
+                'comments_per_page' => (string) Setting::get('comments_per_page', '20'),
+                'timezone' => (string) Setting::get('timezone', 'Asia/Shanghai'),
+                'date_format' => (string) Setting::get('date_format', 'Y-m-d'),
                 'require_name_email' => Setting::get('require_name_email', '1') === '1',
                 'moderate_first_time' => Setting::get('moderate_first_time', '1') === '1',
             ],
@@ -41,11 +44,19 @@ final class SettingController extends Controller
         if ($perPage === '') {
             $perPage = '10';
         }
+        $commentsPerPage = Request::post('comments_per_page');
+        if ($commentsPerPage === '') {
+            $commentsPerPage = '20';
+        }
+        $timezone = Request::post('timezone');
+        $dateFormat = Request::post('date_format');
 
         $error = match (true) {
             $title === '' => '请填写站点名称',
             $url !== '' && !self::isHttpUrl($url) => '站点地址必须是以 http:// 或 https:// 开头的合法地址',
             !ctype_digit($perPage) || (int) $perPage < 1 || (int) $perPage > 100 => '每页文章显示数必须是 1 到 100 的整数',
+            !ctype_digit($commentsPerPage) || (int) $commentsPerPage < 1 || (int) $commentsPerPage > 100 => '每页评论显示数必须是 1 到 100 的整数',
+            $dateFormat === '' => '请填写日期格式',
             default => null,
         };
         if ($error !== null) {
@@ -56,6 +67,9 @@ final class SettingController extends Controller
         Setting::set('site_subtitle', $subtitle);
         Setting::set('site_url', rtrim($url, '/'));
         Setting::set('posts_per_page', (string) (int) $perPage);
+        Setting::set('comments_per_page', (string) (int) $commentsPerPage);
+        Setting::set('timezone', $timezone !== '' ? $timezone : 'Asia/Shanghai');
+        Setting::set('date_format', $dateFormat);
         Setting::set('require_name_email', Request::post('require_name_email') === '1' ? '1' : '0');
         Setting::set('moderate_first_time', Request::post('moderate_first_time') === '1' ? '1' : '0');
 

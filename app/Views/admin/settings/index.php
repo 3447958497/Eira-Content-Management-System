@@ -32,6 +32,21 @@ $pageSubtitle = '站点基础参数与评论审核规则';
         <input name="posts_per_page" type="number" min="1" max="100" step="1" value="<?= e($settings['posts_per_page']) ?>" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] font-mono text-zinc-800 focus:outline-none focus:bg-white" />
       </label>
     </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <label class="block">
+        <span class="block font-medium text-zinc-700 mb-1.5">每页评论显示数</span>
+        <input name="comments_per_page" type="number" min="1" max="100" step="1" value="<?= e($settings['comments_per_page']) ?>" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] font-mono text-zinc-800 focus:outline-none focus:bg-white" />
+      </label>
+      <label class="block">
+        <span class="block font-medium text-zinc-700 mb-1.5">时区</span>
+        <input name="timezone" type="text" maxlength="100" placeholder="Asia/Shanghai" value="<?= e($settings['timezone']) ?>" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] font-mono text-zinc-800 focus:outline-none focus:bg-white" />
+      </label>
+      <label class="block">
+        <span class="block font-medium text-zinc-700 mb-1.5">日期格式</span>
+        <input name="date_format" type="text" maxlength="50" placeholder="Y-m-d" value="<?= e($settings['date_format']) ?>" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] font-mono text-zinc-800 focus:outline-none focus:bg-white" />
+      </label>
+    </div>
+    <p class="text-[11px] text-zinc-400">日期格式参考 PHP date() 语法，如 <code>Y-m-d H:i</code>、<code>m/d/Y</code>。时区参考 PHP 时区列表，如 <code>Asia/Shanghai</code>、<code>Asia/Tokyo</code>。</p>
   </div>
 
   <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#EAEAEA] space-y-4 text-xs">
