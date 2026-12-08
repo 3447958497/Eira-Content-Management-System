@@ -19,8 +19,8 @@ $pageActions = '<button type="button" onclick="document.getElementById(\'media-u
       <?php if ($attachments === []): ?>
         <div class="py-14 text-center text-xs text-zinc-400">附件库还是空的，点击"+ 上传附件"上传第一个文件。</div>
       <?php else: ?>
-        <!-- 批量操作工具栏（浮层样式，选中后从顶部滑入） -->
-        <div id="bulk-toolbar" class="hidden items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-zinc-900 text-white text-xs shadow-lg shadow-zinc-900/20 border border-zinc-700">
+        <!-- 批量操作工具栏（始终可见） -->
+        <div id="bulk-toolbar" class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-zinc-900 text-white text-xs shadow-lg shadow-zinc-900/20 border border-zinc-700">
           <div class="flex items-center gap-3 shrink-0">
             <span id="bulk-count" class="font-medium">已选 0 项</span>
             <span class="text-zinc-500">|</span>
@@ -203,8 +203,8 @@ $pageActions = '<button type="button" onclick="document.getElementById(\'media-u
   <button type="button" id="lightbox-prev" onclick="navLightbox(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-4xl w-14 h-14 flex items-center justify-center rounded-full hover:bg-white/10 transition z-10">‹</button>
   <button type="button" id="lightbox-next" onclick="navLightbox(1)" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-4xl w-14 h-14 flex items-center justify-center rounded-full hover:bg-white/10 transition z-10">›</button>
 
-  <div class="max-w-6xl w-full max-h-full flex flex-col items-center gap-4 px-4" onclick="event.stopPropagation()">
-    <div id="lightbox-content" class="w-full max-h-[82vh] flex items-center justify-center bg-black rounded-xl overflow-hidden">
+  <div class="w-full h-full flex flex-col items-center justify-center gap-4 px-4" onclick="event.stopPropagation()">
+    <div id="lightbox-content" class="flex items-center justify-center w-full" style="max-height:85vh;">
       <!-- 动态填充 -->
     </div>
     <div class="text-white/80 text-xs text-center space-y-1">
@@ -245,8 +245,7 @@ function updateBulkToolbar() {
     count.textContent = '已选 ' + ids.length + ' 项';
     containers.forEach(c => { c.innerHTML = ids.map(id => '<input type="hidden" name="ids[]" value="' + id + '" />').join(''); });
   } else {
-    toolbar.classList.add('hidden');
-    toolbar.classList.remove('flex');
+    count.textContent = '勾选后可批量操作';
     containers.forEach(c => { c.innerHTML = ''; });
   }
 }

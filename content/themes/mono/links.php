@@ -12,8 +12,8 @@ use Eira\Models\Link;
 $pageTitle = '友人帐';
 $currentNav = 'links';
 
-// 已通过审核的友链，按 sort_order / id 倒序展示
-$links = Link::where(['status' => 'approved'], '`sort_order` ASC', 0, 0);
+// 已通过审核的友链（统一通过辅助函数获取，主题不直接查数据库）
+$links = eira_links();
 
 // flash 信息（App.php 已 share $flash 数组）
 $flashSuccess = $flash['success'] ?? null;
@@ -49,9 +49,13 @@ echo View::fetch('theme/header', [
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
       <?php foreach ($links as $link): ?>
         <a href="<?= e($link['url']) ?>" target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl bg-white hover:bg-[#FAFAFA] border border-[#EAEAEA] hover:border-zinc-300 transition flex items-start gap-3 group">
-          <div class="w-9 h-9 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] flex items-center justify-center text-xs font-semibold text-zinc-800 shrink-0 group-hover:bg-zinc-900 group-hover:text-white transition">
-            <?= e(mb_substr($link['name'], 0, 1)) ?>
-          </div>
+          <?php if (!empty($link['avatar_url'])): ?>
+            <img src="<?= e($link['avatar_url']) ?>" alt="<?= e($link['name']) ?>" loading="lazy" class="w-9 h-9 rounded-xl border border-[#EAEAEA] object-cover shrink-0" />
+          <?php else: ?>
+            <div class="w-9 h-9 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] flex items-center justify-center text-xs font-semibold text-zinc-800 shrink-0 group-hover:bg-zinc-900 group-hover:text-white transition">
+              <?= e(mb_substr($link['name'], 0, 1)) ?>
+            </div>
+          <?php endif; ?>
           <div class="min-w-0 space-y-1">
             <div class="flex items-center gap-1.5">
               <span class="text-xs sm:text-sm font-semibold text-zinc-900 truncate"><?= e($link['name']) ?></span>

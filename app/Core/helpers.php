@@ -94,3 +94,29 @@ function eira_avatar_url(string $email, int $size = 80): string
     $hash = hash('sha256', strtolower(trim($email)));
     return $mirror . $hash . '?s=' . $size . '&d=identicon';
 }
+
+/**
+ * 获取所有已通过审核的友链（供主题直接调用，无需关心数据库）。
+ * 返回每条包含 name / url / description / email / avatar_url 字段。
+ */
+function eira_links(): array
+{
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+    $rows = \Eira\Models\Link::where(['status' => 'approved'], '`sort_order` ASC', 0, 0);
+    $cache = [];
+    foreach ($rows as $row) {
+        $email = trim(isset($row['email']) ? (string) $row['email'] : '');
+        $desc = isset($row['description']) ? (string) $row['description'] : '';
+        $cache[] = [
+            'name' => (string) $row['name'],
+            'url' => (string) $row['url'],
+            'description' => $desc,
+            'email' => $email,
+            'avatar_url' => $email !== '' ? eira_avatar_url($email, 64) : '',
+        ];
+    }
+    return $cache;
+}
