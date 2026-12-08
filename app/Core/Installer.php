@@ -159,6 +159,13 @@ final class Installer
         Setting::set('site_url', rtrim(Request::origin(), '/'));
 
         Category::create(['name' => '未分类', 'slug' => 'uncategorized', 'description' => '', 'sort_order' => 0]);
+
+        // 创建 public/uploads 软链接，让 Nginx 能直接访问上传文件
+        $linkPath = eira_path('public/uploads');
+        $targetPath = eira_path('content/uploads');
+        if (!file_exists($linkPath)) {
+            symlink($targetPath, $linkPath);
+        }
     }
 
     /** @param array<string, mixed> $db */

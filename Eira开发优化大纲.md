@@ -194,6 +194,19 @@
 | 1.0.7 | 7 后续版本 | 已完成：RSS 订阅 + 浏览统计（热门文章）+ SEO meta（og 标签）+ 全文搜索（标题+正文）+ 评论邮件通知 |
 | 1.0.8 | 7 后续版本 | 已完成：多用户注册/登录 + 数据导入（Typecho/WordPress WXR） |
 | 1.0.9 | 修复 + 后台丰富化 | 已完成：评论批准修复 + 用户管理 + 附件库改进（上传动画/视频预览） |
+| 1.1.0 | 基础设施完善 | 已完成：安装向导自动创建 uploads 软链接 + GitHub Actions 自动 Release + MySQL 兼容性确认 + 未安装版压缩包 |
+
+### v1.1.0 详细变更
+
+**基础设施**：
+- 安装向导自动创建 `public/uploads` 软链接 → `content/uploads`，让 Nginx 直接访问上传文件
+- 新增 `.github/workflows/release.yml`：打标签推送后自动创建 GitHub Release
+- 确认 MySQL 兼容性：Schema 类已做方言适配（sqlite_master vs information_schema）
+- 重新推送 v1.0.0~v1.0.9 标签触发 GitHub Actions 自动创建 Release
+- 生成 v1.0.9 未安装版压缩包（418K）
+
+**问题修复**：
+- 附件图片不显示（Nginx 找不到 content/uploads 路径，软链接解决）
 
 ### v1.0.9 详细变更
 
