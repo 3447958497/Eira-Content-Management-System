@@ -63,3 +63,50 @@ $pageSubtitle = '站点基础参数与评论审核规则';
     </div>
   </div>
 </form>
+
+<!-- 个人资料修改 -->
+<form method="post" action="/admin/settings/profile" class="max-w-2xl space-y-5">
+  <input type="hidden" name="_token" value="<?= e($csrf) ?>" />
+  <input type="hidden" name="back" value="/admin/settings" />
+
+  <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#EAEAEA] space-y-4 text-xs">
+    <h3 class="text-sm font-semibold text-zinc-900 pb-2 border-b border-[#F1F5F9]">个人资料</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <label class="block">
+        <span class="block font-medium text-zinc-700 mb-1.5">登录用户名</span>
+        <input type="text" value="<?= e((string) ($authUser['username'] ?? '')) ?>" disabled class="w-full h-9 px-3.5 rounded-xl bg-[#F5F5F5] border border-[#EAEAEA] text-zinc-400 cursor-not-allowed" />
+      </label>
+      <label class="block">
+        <span class="block font-medium text-zinc-700 mb-1.5">昵称</span>
+        <input name="display_name" type="text" maxlength="100" required value="<?= e((string) ($authUser['display_name'] ?? '')) ?>" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-400" />
+      </label>
+    </div>
+    <label class="block">
+      <span class="block font-medium text-zinc-700 mb-1.5">邮箱</span>
+      <input name="email" type="email" maxlength="255" required value="<?= e((string) ($authUser['email'] ?? '')) ?>" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-400" />
+    </label>
+
+    <div class="pt-4 border-t border-[#F1F5F9] space-y-3">
+      <h4 class="font-medium text-zinc-800">修改密码（留空则不修改）</h4>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <label class="block">
+          <span class="block font-medium text-zinc-700 mb-1.5">当前密码</span>
+          <input name="old_password" type="password" maxlength="255" autocomplete="current-password" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white" />
+        </label>
+        <label class="block">
+          <span class="block font-medium text-zinc-700 mb-1.5">新密码</span>
+          <input name="new_password" type="password" maxlength="255" autocomplete="new-password" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white" />
+        </label>
+        <label class="block">
+          <span class="block font-medium text-zinc-700 mb-1.5">确认新密码</span>
+          <input name="new_password_confirm" type="password" maxlength="255" autocomplete="new-password" class="w-full h-9 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#EAEAEA] text-zinc-900 focus:outline-none focus:bg-white" />
+        </label>
+      </div>
+      <p class="text-[11px] text-zinc-400">新密码至少 8 位。只填昵称和邮箱也可以单独保存资料，不修改密码。</p>
+    </div>
+
+    <div class="pt-3 border-t border-[#F1F5F9] flex justify-end">
+      <button type="submit" class="flex items-center justify-center w-full sm:w-auto h-9 px-5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-medium transition">保存个人资料</button>
+    </div>
+  </div>
+</form>

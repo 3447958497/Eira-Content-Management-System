@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Eira\Http\Admin;
 
 use Eira\Core\Auth;
+use Eira\Core\Database;
 use Eira\Core\Request;
 use Eira\Core\View;
 use Eira\Models\Setting;
@@ -25,6 +26,7 @@ final class SettingController extends Controller
                 'require_name_email' => Setting::get('require_name_email', '1') === '1',
                 'moderate_first_time' => Setting::get('moderate_first_time', '1') === '1',
             ],
+            'authUser' => Auth::user(),
         ]);
     }
 
@@ -65,5 +67,67 @@ final class SettingController extends Controller
     {
         return preg_match('#^https?://#i', $url) === 1
             && filter_var($url, FILTER_VALIDATE_URL) !== false;
+    }
+
+    /**
+     * 保存个人资料：昵称、邮箱、可选修改密码。
+     */
+    public function saveProfile(): never
+    {
+        $this->guard();
+
+        $user = Auth::user();
+        if ($user === null) {
+            $this->redirectWith('请先登录', '/admin/login', 'error');
+        }
+
+        $displayName = Request::post('display_name');
+        $email = Request::post('email');
+        $oldPassword = Request::post('old_password');
+        $newPassword = Request::post('new_password');
+        $newPasswordConfirm = Request::post('new_password_confirm');
+
+        // 校验
+        if ($displayName === '') {
+            $this->redirectBack('请填写昵称', '/admin/settings', 'error');
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->redirectBack('邮箱格式不正确', '/admin/settings', 'error');
+        }
+
+        // 检查邮箱是否被其他用户占用
+        $existing = Database::fetch(
+            'SELECT `id` FROM `' . Database::table('users') . '` WHERE `email` = ? AND `id` != ?',
+            [$email, $user['id']]
+        );
+        if ($existing !== null) {
+            $this->redirectBack('该邮箱已被其他账号使用', '/admin/settings', 'error');
+        }
+
+        // 修改密码（可选）
+        if ($newPassword !== '' || $newPasswordConfirm !== '') {
+            if (!password_verify($oldPassword, (string) $user['password'])) {
+                $this->redirectBack('当前密码不正确', '/admin/settings', 'error');
+            }
+            if (strlen($newPassword) < 8) {
+                $this->redirectBack('新密码至少 8 位', '/admin/settings', 'error');
+            }
+            if ($newPassword !== $newPasswordConfirm) {
+                $this->redirectBack('两次输入的新密码不一致', '/admin/settings', 'error');
+            }
+        }
+
+        // 更新用户资料
+        $update = [
+            'display_name' => $displayName,
+            'email' => $email,
+        ];
+        if ($newPassword !== '') {
+            $update['password'] = password_hash($newPassword, PASSWORD_DEFAULT);
+        }
+
+        Database::update(Database::table('users'), $update, '`id` = :w_id', ['w_id' => $user['id']]);
+
+        $this->redirectWith('个人资料已保存', '/admin/settings');
     }
 }

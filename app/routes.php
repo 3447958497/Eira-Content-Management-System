@@ -78,3 +78,4 @@ Router::post('/admin/plugins/{name}/toggle', [PluginController::class, 'toggle']
 Router::post('/admin/plugins/{name}/options', [PluginController::class, 'saveOptions']);
 Router::get('/admin/settings', [SettingController::class, 'index']);
 Router::post('/admin/settings', [SettingController::class, 'save']);
+Router::post('/admin/settings/profile', [SettingController::class, 'saveProfile']);
