@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Eira\Http\Admin;
 
 use Eira\Core\Auth;
+use Eira\Core\Database;
+use Eira\Core\Pager;
+use Eira\Core\Request;
 use Eira\Core\View;
 use Eira\Http\Front\MediaController as FrontMediaController;
 use Eira\Models\Attachment;
@@ -16,8 +19,17 @@ final class MediaController extends Controller
     {
         Auth::requireLogin();
 
+        // 分页
+        $total = (int) Attachment::count();
+        $perPage = 24;
+        $currentPage = max(1, (int) Request::query('page'));
+        $pager = Pager::make($total, $perPage, $currentPage);
+
         $attachments = [];
-        foreach (Attachment::where([], '`id` DESC') as $attachment) {
+        $rows = Database::fetchAll(
+            'SELECT * FROM `' . Database::table('attachments') . '` ORDER BY `id` DESC LIMIT ' . $perPage . ' OFFSET ' . $pager->offset()
+        );
+        foreach ($rows as $attachment) {
             // 附件统一经由前台路由输出，path 形如 年/月/文件名
             $attachment['url'] = '/uploads/' . ltrim((string) $attachment['path'], '/');
             $attachments[] = $attachment;
@@ -25,6 +37,7 @@ final class MediaController extends Controller
 
         return View::render('admin/media/index', [
             'attachments' => $attachments,
+            'pager' => $pager,
             'accept' => implode(',', array_map(fn (string $extension): string => '.' . $extension, array_keys(FrontMediaController::allowedExtensions()))),
         ]);
     }

@@ -48,6 +48,9 @@ $pageActions = '<button type="button" onclick="document.getElementById(\'media-u
       <?php endforeach; ?>
     </div>
   <?php endif; ?>
+
+  <!-- 分页导航 -->
+  <?= $pager->toHtml('/admin/media') ?>
 </div>
 
 <!-- 上传表单：文件选择框不显示，选中文件后自动提交 -->

@@ -6,6 +6,7 @@ namespace Eira\Http\Admin;
 
 use Eira\Core\Auth;
 use Eira\Core\Database;
+use Eira\Core\Pager;
 use Eira\Core\Request;
 use Eira\Core\View;
 use Eira\Models\Badge;
@@ -35,7 +36,17 @@ final class CommentController extends Controller
             $sql .= ' AND `status` = ?';
             $params[] = $status;
         }
-        $comments = Database::fetchAll($sql . ' ORDER BY `id` DESC', $params);
+
+        // 分页
+        $total = (int) Database::fetchValue('SELECT COUNT(*) FROM `' . $commentsTable . '` WHERE `parent_id` IS NULL' . ($status !== '' ? ' AND `status` = ?' : ''), $params);
+        $perPage = 20;
+        $currentPage = max(1, (int) Request::query('page'));
+        $pager = Pager::make($total, $perPage, $currentPage);
+
+        $comments = Database::fetchAll(
+            $sql . ' ORDER BY `id` DESC LIMIT ' . $perPage . ' OFFSET ' . $pager->offset(),
+            $params
+        );
 
         // 回复数量不多，全部取出后按所属评论归组
         $replies = [];
@@ -69,6 +80,7 @@ final class CommentController extends Controller
             'counts' => $counts,
             'badges' => $badges,
             'status' => $status,
+            'pager' => $pager,
             'currentUrl' => $status === '' ? '/admin/comments' : '/admin/comments?status=' . $status,
         ]);
     }

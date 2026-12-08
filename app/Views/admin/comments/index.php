@@ -97,6 +97,9 @@ $tabs = [
         </div>
       <?php endforeach; ?>
     </div>
+
+    <!-- 分页导航 -->
+    <?= $pager->toHtml('/admin/comments', ['status' => $status]) ?>
   </div>
 
   <!-- 右侧：用户头衔 -->

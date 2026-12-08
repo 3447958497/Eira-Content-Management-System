@@ -119,6 +119,9 @@ $deleteForm = function (array $postItem, string $buttonClass) use ($csrf, $listU
     </table>
   </div>
 
+  <!-- 分页导航 -->
+  <?= $pager->toHtml('/admin/posts', ['status' => $status, 'category' => $categoryId, 'q' => $q, 'tag' => $tag]) ?>
+
   <!-- 移动端：堆叠卡片 -->
   <div class="md:hidden space-y-3">
     <?php if ($posts === []): ?>

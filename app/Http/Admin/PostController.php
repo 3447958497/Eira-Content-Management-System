@@ -7,6 +7,7 @@ namespace Eira\Http\Admin;
 use Eira\Core\Auth;
 use Eira\Core\Database;
 use Eira\Core\Markdown;
+use Eira\Core\Pager;
 use Eira\Core\Request;
 use Eira\Core\Session;
 use Eira\Core\Text;
@@ -63,7 +64,21 @@ final class PostController extends Controller
         if ($where !== []) {
             $sql .= ' WHERE ' . implode(' AND ', $where);
         }
-        $posts = Database::fetchAll($sql . ' ORDER BY p.`is_pinned` DESC, p.`id` DESC', $params);
+
+        // 分页：先查总数，再查当前页
+        $total = (int) Database::fetchValue(
+            str_replace('SELECT DISTINCT p.*, c.`name` AS `category_name`', 'SELECT COUNT(DISTINCT p.`id`)', $sql),
+            $params
+        );
+        $perPage = 20;
+        $currentPage = max(1, (int) Request::query('page'));
+        $pager = Pager::make($total, $perPage, $currentPage);
+
+        $posts = Database::fetchAll(
+            $sql . ' ORDER BY p.`is_pinned` DESC, p.`id` DESC'
+            . ' LIMIT ' . $perPage . ' OFFSET ' . $pager->offset(),
+            $params
+        );
 
         // 标签名：一次取出列表中全部文章的标签关联，再在 PHP 里按文章归组
         $tagNames = [];
@@ -100,6 +115,7 @@ final class PostController extends Controller
             'q' => $q,
             'tag' => $tag,
             'listUrl' => $buildUrl(),
+            'pager' => $pager,
             'statusUrls' => [
                 '' => $buildUrl(['status' => '']),
                 'published' => $buildUrl(['status' => 'published']),
