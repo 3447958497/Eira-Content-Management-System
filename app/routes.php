@@ -86,6 +86,10 @@ Router::post('/admin/badges/{id}/delete', [CommentController::class, 'deleteBadg
 Router::get('/admin/media', [MediaController::class, 'index']);
 Router::post('/admin/media/upload', [MediaController::class, 'upload']);
 Router::post('/admin/media/{id}/delete', [MediaController::class, 'delete']);
+Router::post('/admin/media/batch-delete', [MediaController::class, 'batchDelete']);
+Router::post('/admin/media/batch-compress', [MediaController::class, 'batchCompress']);
+Router::post('/admin/media/batch-convert-webp', [MediaController::class, 'batchConvertWebp']);
+Router::post('/admin/media/settings', [MediaController::class, 'saveSettings']);
 
 // 友情链接
 Router::get('/admin/links', [\Eira\Http\Admin\LinkController::class, 'index']);

@@ -39,6 +39,7 @@ final class MediaController extends Controller
             'attachments' => $attachments,
             'pager' => $pager,
             'accept' => implode(',', array_map(fn (string $extension): string => '.' . $extension, array_keys(FrontMediaController::allowedExtensions()))),
+            'mediaSettings' => FrontMediaController::settings(),
         ]);
     }
 
@@ -291,11 +292,11 @@ final class MediaController extends Controller
         };
     }
 
-    /** 单个文件的大小上限（字节）：站点设置值与 PHP 配置上传上限两者取小 */
+    /** 单个文件的大小上限（字节）：附件库设置值与 PHP 配置上传上限两者取小 */
     private static function maxUploadSize(): int
     {
-        // 站点自定义上限（MB），默认 20MB
-        $settingMb = (int) \Eira\Models\Setting::get('upload_max_size_mb', '20');
+        $settings = FrontMediaController::settings();
+        $settingMb = (int) ($settings['max_size_mb'] ?? 20);
         if ($settingMb < 1) {
             $settingMb = 20;
         }
@@ -307,6 +308,215 @@ final class MediaController extends Controller
 
         // 配置为 0 表示不限制，不参与比较
         return min(array_filter($limits, fn (int $bytes): bool => $bytes > 0));
+    }
+
+    /** 批量删除 */
+    public function batchDelete(): never
+    {
+        $this->guard();
+
+        $ids = Request::post('ids', []);
+        if (!is_array($ids) || $ids === []) {
+            $this->redirectBack('请先勾选要删除的附件', '/admin/media', 'error');
+        }
+
+        $root = realpath(eira_path('content/uploads'));
+        $deleted = 0;
+        foreach ($ids as $id) {
+            $id = (int) $id;
+            if ($id <= 0) continue;
+            $attachment = Attachment::find($id);
+            if ($attachment === null) continue;
+            Attachment::delete($id);
+            $file = $root === false ? false : realpath($root . '/' . ltrim((string) $attachment['path'], '/'));
+            if ($file !== false && str_starts_with($file, $root . '/') && is_file($file)) {
+                @unlink($file);
+            }
+            $deleted++;
+        }
+        $this->redirectBack($deleted > 0 ? "已删除 {$deleted} 个附件" : '没有可删除的附件', '/admin/media');
+    }
+
+    /** 批量压缩图片（超限图片等比缩小到设置的最大宽度） */
+    public function batchCompress(): never
+    {
+        $this->guard();
+
+        $ids = Request::post('ids', []);
+        if (!is_array($ids) || $ids === []) {
+            $this->redirectBack('请先勾选要压缩的图片', '/admin/media', 'error');
+        }
+
+        $settings = FrontMediaController::settings();
+        $maxWidth = (int) ($settings['image_max_width'] ?? 1920);
+        $root = realpath(eira_path('content/uploads'));
+        $compressed = 0;
+        $skipped = 0;
+
+        foreach ($ids as $id) {
+            $id = (int) $id;
+            if ($id <= 0) continue;
+            $attachment = Attachment::find($id);
+            if ($attachment === null) continue;
+            if (!str_starts_with((string) $attachment['mime_type'], 'image/')) {
+                $skipped++;
+                continue;
+            }
+
+            $filePath = $root . '/' . ltrim((string) $attachment['path'], '/');
+            if (!is_file($filePath)) {
+                $skipped++;
+                continue;
+            }
+
+            $width = (int) $attachment['width'];
+            $height = (int) $attachment['height'];
+            if ($width <= $maxWidth) {
+                $skipped++;
+                continue;
+            }
+
+            // 等比缩小
+            $ratio = $maxWidth / $width;
+            $newWidth = $maxWidth;
+            $newHeight = (int) round($height * $ratio);
+            $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+            $source = match ($ext) {
+                'jpeg', 'jpg' => @imagecreatefromjpeg($filePath),
+                'png' => @imagecreatefrompng($filePath),
+                'webp' => @imagecreatefromwebp($filePath),
+                default => null,
+            };
+            if ($source === false || $source === null) {
+                $skipped++;
+                continue;
+            }
+
+            $newImg = imagecreatetruecolor($newWidth, $newHeight);
+            imagecopyresampled($newImg, $source, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+
+            match ($ext) {
+                'jpeg', 'jpg' => @imagejpeg($newImg, $filePath, 85),
+                'png' => @imagepng($newImg, $filePath, 6),
+                'webp' => @imagewebp($newImg, $filePath, 85),
+                default => false,
+            };
+
+            imagedestroy($source);
+            imagedestroy($newImg);
+
+            // 更新数据库尺寸和文件大小
+            Attachment::update($id, [
+                'width' => $newWidth,
+                'height' => $newHeight,
+                'size' => filesize($filePath),
+            ]);
+            $compressed++;
+        }
+
+        $msg = "压缩完成：成功 {$compressed} 张";
+        if ($skipped > 0) $msg .= "，跳过 {$skipped} 张（非图片或无需压缩）";
+        $this->redirectBack($msg, '/admin/media');
+    }
+
+    /** 批量转 WebP（JPG/PNG 转 WebP 并替换原文件） */
+    public function batchConvertWebp(): never
+    {
+        $this->guard();
+
+        $ids = Request::post('ids', []);
+        if (!is_array($ids) || $ids === []) {
+            $this->redirectBack('请先勾选要转换的图片', '/admin/media', 'error');
+        }
+
+        $root = realpath(eira_path('content/uploads'));
+        $converted = 0;
+        $skipped = 0;
+
+        foreach ($ids as $id) {
+            $id = (int) $id;
+            if ($id <= 0) continue;
+            $attachment = Attachment::find($id);
+            if ($attachment === null) continue;
+
+            $filePath = $root . '/' . ltrim((string) $attachment['path'], '/');
+            if (!is_file($filePath)) {
+                $skipped++;
+                continue;
+            }
+
+            $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+            if (!in_array($ext, ['jpg', 'jpeg', 'png'], true)) {
+                $skipped++;
+                continue;
+            }
+
+            $source = $ext === 'png' ? @imagecreatefrompng($filePath) : @imagecreatefromjpeg($filePath);
+            if ($source === false || $source === null) {
+                $skipped++;
+                continue;
+            }
+
+            // 新文件名：xxx.jpg -> xxx.webp
+            $newPath = preg_replace('/\.(jpg|jpeg|png)$/i', '.webp', $filePath);
+            if (@imagewebp($source, $newPath, 85)) {
+                imagedestroy($source);
+                @unlink($filePath); // 删除原文件
+
+                // 更新数据库路径和类型
+                $newRelPath = ltrim(str_replace($root, '', $newPath), '/');
+                Attachment::update($id, [
+                    'path' => $newRelPath,
+                    'mime_type' => 'image/webp',
+                    'size' => filesize($newPath),
+                ]);
+                $converted++;
+            } else {
+                imagedestroy($source);
+                $skipped++;
+            }
+        }
+
+        $msg = "转换完成：成功 {$converted} 张";
+        if ($skipped > 0) $msg .= "，跳过 {$skipped} 张（非 JPG/PNG）";
+        $this->redirectBack($msg, '/admin/media');
+    }
+
+    /** 保存附件库设置 */
+    public function saveSettings(): never
+    {
+        $this->guard();
+
+        $allowedExt = trim((string) Request::post('allowed_extensions', ''));
+        $maxSizeMb = (int) Request::post('max_size_mb', 20);
+        $imageMaxWidth = (int) Request::post('image_max_width', 1920);
+        $convertWebp = Request::post('convert_webp') === '1';
+        $namingRule = Request::post('naming_rule', 'original');
+
+        if ($allowedExt === '') {
+            $this->redirectBack('允许的扩展名不能为空', '/admin/media', 'error');
+        }
+        if ($maxSizeMb < 1 || $maxSizeMb > 500) {
+            $this->redirectBack('文件大小上限必须在 1 ~ 500 MB 之间', '/admin/media', 'error');
+        }
+        if ($imageMaxWidth < 100 || $imageMaxWidth > 10000) {
+            $this->redirectBack('图片最大宽度必须在 100 ~ 10000 像素之间', '/admin/media', 'error');
+        }
+        if (!in_array($namingRule, ['original', 'hash', 'date'], true)) {
+            $namingRule = 'original';
+        }
+
+        $settings = [
+            'allowed_extensions' => $allowedExt,
+            'max_size_mb' => $maxSizeMb,
+            'image_max_width' => $imageMaxWidth,
+            'convert_webp' => $convertWebp,
+            'naming_rule' => $namingRule,
+        ];
+
+        \Eira\Models\Setting::set('media_settings', json_encode($settings, JSON_UNESCAPED_SLASHES));
+        $this->redirectBack('附件库设置已保存', '/admin/media');
     }
 
     /** 把 PHP 配置中 2M、1G 这类写法换算成字节数 */

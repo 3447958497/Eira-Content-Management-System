@@ -68,14 +68,14 @@ if (!empty($post['category_id'])) {
 $customFields = Meta::of('post', $postId);
 
 // 已批准评论：先取全部，再在内存里按 parent_id 分组（数据量小，避免额外查询）
-$comments = Comment::where(
+$allComments = Comment::where(
     ['target_type' => 'post', 'target_id' => $postId, 'status' => 'approved'],
     '`created_at` ASC, `id` ASC'
 );
 
 $commentMap = [];       // id => 评论
 $childrenMap = [];     // parent_id => [子评论...]
-foreach ($comments as $c) {
+foreach ($allComments as $c) {
     $cid = (int) $c['id'];
     $commentMap[$cid] = $c;
     $pid = (int) ($c['parent_id'] ?? 0);
@@ -84,7 +84,17 @@ foreach ($comments as $c) {
     }
 }
 // 顶层评论
-$rootComments = array_values(array_filter($comments, static fn (array $c): bool => (int) ($c['parent_id'] ?? 0) === 0));
+$allRootComments = array_values(array_filter($allComments, static fn (array $c): bool => (int) ($c['parent_id'] ?? 0) === 0));
+
+// 评论分页：按 comments_per_page 设置对顶层评论分页
+$commentsPerPage = max(1, (int) \Eira\Models\Setting::get('comments_per_page', '20'));
+$totalRoot = count($allRootComments);
+$totalCommentPages = (int) max(1, ceil($totalRoot / $commentsPerPage));
+$commentPage = max(1, (int) ($_GET['comment_page'] ?? 1));
+if ($commentPage > $totalCommentPages) {
+    $commentPage = $totalCommentPages;
+}
+$rootComments = array_slice($allRootComments, ($commentPage - 1) * $commentsPerPage, $commentsPerPage);
 
 // 文章固定链接
 $postUrl = '/posts/' . rawurlencode((string) $post['slug']);
@@ -150,7 +160,7 @@ echo View::fetch('theme/header', [
   <!-- =============================================================== -->
   <section id="comments-section" class="pt-8 border-t border-[#EAEAEA] space-y-6">
     <div class="flex items-center justify-between">
-      <h2 class="text-sm font-semibold text-zinc-900">读者评论（<?= count($comments) ?>）</h2>
+      <h2 class="text-sm font-semibold text-zinc-900">读者评论（<?= count($allComments) ?>）</h2>
       <span class="text-[11px] text-zinc-400">文明交流 · 邮箱仅用于识别头衔</span>
     </div>
 
@@ -169,7 +179,7 @@ echo View::fetch('theme/header', [
             $email = (string) ($c['email'] ?? '');
             $avatarUrl = $email !== '' ? eira_avatar_url($email, 56) : '';
             ?>
-          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-[#EAEAEA] space-y-2.5 <?= $isReply ? 'ml-0 sm:ml-9 border-dashed' : '' ?>">
+          <div class="comment-card p-4 sm:p-5 rounded-2xl bg-white border border-[#EAEAEA] space-y-2.5 <?= $isReply ? 'ml-0 sm:ml-9 border-dashed' : '' ?> transition">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <!-- WeAvatar 头像（QQ 邮箱自动取 QQ 头像） -->
@@ -191,7 +201,7 @@ echo View::fetch('theme/header', [
                 <time class="text-[11px] font-mono text-zinc-400"><?= e(eira_date(isset($c['created_at']) ? (int) $c['created_at'] : null, 'Y-m-d H:i')) ?></time>
                 <!-- 回复按钮（只有顶层评论显示，访客可回复） -->
                 <?php if (!$isReply): ?>
-                  <button type="button" onclick="replyTo(<?= (int) $c['id'] ?>, <?= json_encode($nickname, JSON_UNESCAPED_UNICODE) ?>)" class="text-[11px] text-zinc-400 hover:text-zinc-700">回复</button>
+                  <button type="button" onclick='replyTo(<?= (int) $c['id'] ?>, <?= htmlspecialchars(json_encode($nickname, JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>, this)' class="text-[11px] text-zinc-400 hover:text-zinc-700">回复</button>
                 <?php endif; ?>
               </div>
             </div>
@@ -213,6 +223,36 @@ echo View::fetch('theme/header', [
         <?php endforeach; ?>
       <?php endif; ?>
     </div>
+
+    <!-- 评论分页导航 -->
+    <?php if ($totalCommentPages > 1): ?>
+      <nav class="pt-4 border-t border-[#EAEAEA] flex items-center justify-between text-xs">
+        <?php
+        $buildPageUrl = static function (int $page): string {
+          $query = $_GET;
+          $query['comment_page'] = $page;
+          return '?' . http_build_query($query) . '#comments-section';
+        };
+        ?>
+        <?php if ($commentPage > 1): ?>
+          <a href="<?= e($buildPageUrl($commentPage - 1)) ?>" class="inline-flex items-center gap-1.5 text-zinc-500 hover:text-zinc-900 transition">
+            <span>←</span><span>上一页评论</span>
+          </a>
+        <?php else: ?>
+          <span class="inline-flex items-center gap-1.5 text-zinc-300"><span>←</span><span>上一页评论</span></span>
+        <?php endif; ?>
+
+        <span class="font-mono text-[11px] text-zinc-400">评论 <?= $commentPage ?> / <?= $totalCommentPages ?></span>
+
+        <?php if ($commentPage < $totalCommentPages): ?>
+          <a href="<?= e($buildPageUrl($commentPage + 1)) ?>" class="inline-flex items-center gap-1.5 text-zinc-500 hover:text-zinc-900 transition">
+            <span>下一页评论</span><span>→</span>
+          </a>
+        <?php else: ?>
+          <span class="inline-flex items-center gap-1.5 text-zinc-300"><span>下一页评论</span><span>→</span></span>
+        <?php endif; ?>
+      </nav>
+    <?php endif; ?>
 
     <!-- 发表评论表单：提交到 POST /comments -->
     <form id="comment-form" method="post" action="/comments" class="p-4 sm:p-5 rounded-2xl bg-[#FAFAFA] border border-[#EAEAEA] space-y-3.5">
@@ -256,18 +296,37 @@ echo View::fetch('theme/header', [
     </form>
 
     <script>
-    function replyTo(commentId, nickname) {
+    let lastHighlightedCard = null;
+    function replyTo(commentId, nickname, btnEl) {
       document.getElementById('parent-id').value = commentId;
       document.getElementById('comment-form-title').textContent = '回复 @' + nickname;
       document.getElementById('cancel-reply').classList.remove('hidden');
+
+      // 高亮被回复的评论卡片
+      if (lastHighlightedCard) {
+        lastHighlightedCard.classList.remove('ring-2', 'ring-zinc-900');
+      }
+      if (btnEl) {
+        const card = btnEl.closest('.comment-card');
+        if (card) {
+          card.classList.add('ring-2', 'ring-zinc-900');
+          lastHighlightedCard = card;
+        }
+      }
+
       document.getElementById('comment-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
       document.getElementById('cmt-content').focus();
     }
-    document.getElementById('cancel-reply').addEventListener('click', function() {
+    function cancelReply() {
       document.getElementById('parent-id').value = '';
       document.getElementById('comment-form-title').textContent = '发表新评论';
-      this.classList.add('hidden');
-    });
+      document.getElementById('cancel-reply').classList.add('hidden');
+      if (lastHighlightedCard) {
+        lastHighlightedCard.classList.remove('ring-2', 'ring-zinc-900');
+        lastHighlightedCard = null;
+      }
+    }
+    document.getElementById('cancel-reply').addEventListener('click', cancelReply);
 
     // 点赞
     function toggleLike() {

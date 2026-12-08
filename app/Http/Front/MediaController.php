@@ -8,22 +8,59 @@ namespace Eira\Http\Front;
 
 final class MediaController
 {
+    /** 系统内置的类型映射（兜底用） */
     private const TYPES = [
         'image' => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'bmp', 'ico'],
         'inline' => ['pdf', 'mp3', 'mp4', 'webm', 'txt', 'md', 'csv'],
         'attachment' => ['zip', 'gz', 'tar', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'],
     ];
 
-    /** 允许上传的扩展名 => 对应的类型 */
+    /** 获取附件库设置（JSON 结构，默认值兜底） */
+    public static function settings(): array
+    {
+        static $cache = null;
+        if ($cache !== null) {
+            return $cache;
+        }
+        $raw = \Eira\Models\Setting::get('media_settings', '');
+        $defaults = [
+            'allowed_extensions' => 'jpg,jpeg,png,gif,webp,pdf,mp3,mp4,zip,doc,docx',
+            'max_size_mb' => 20,
+            'image_max_width' => 1920,
+            'convert_webp' => false,
+            'naming_rule' => 'original',
+        ];
+        if ($raw === '') {
+            return $cache = $defaults;
+        }
+        $decoded = json_decode($raw, true);
+        if (!is_array($decoded)) {
+            return $cache = $defaults;
+        }
+        $cache = array_merge($defaults, $decoded);
+        return $cache;
+    }
+
+    /** 允许上传的扩展名列表（小写，去空格） */
     public static function allowedExtensions(): array
     {
-        $map = [];
-        foreach (self::TYPES as $type => $extensions) {
-            foreach ($extensions as $extension) {
-                $map[$extension] = $type;
-            }
-        }
+        $settings = self::settings();
+        $raw = (string) ($settings['allowed_extensions'] ?? '');
+        $extList = array_filter(array_map('trim', explode(',', $raw)));
+        $extList = array_unique(array_map('strtolower', $extList));
 
+        $map = [];
+        foreach ($extList as $ext) {
+            // 判断类型
+            $type = 'attachment';
+            foreach (self::TYPES as $t => $exts) {
+                if (in_array($ext, $exts, true)) {
+                    $type = $t;
+                    break;
+                }
+            }
+            $map[$ext] = $type;
+        }
         return $map;
     }
 
