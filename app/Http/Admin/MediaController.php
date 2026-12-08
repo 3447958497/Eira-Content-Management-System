@@ -161,6 +161,12 @@ final class MediaController extends Controller
             return '保存文件失败';
         }
 
+        // 图片上传成功后生成 200px 缩略图（不超过 200x200，保持比例）
+        $thumbPath = null;
+        if ($allowed[$extension] === 'image' && $width !== null && $height !== null) {
+            $thumbPath = self::makeThumbnail($dir . '/' . $filename, $extension, $width, $height, $dir);
+        }
+
         Attachment::create([
             'user_id' => $userId,
             'filename' => mb_strcut($file['name'], 0, 255),
@@ -173,6 +179,69 @@ final class MediaController extends Controller
         ]);
 
         return null;
+    }
+
+    /**
+     * 生成 200px 缩略图。返回相对路径（年/月/thumb-xxx.jpg），失败返回 null。
+     */
+    private static function makeThumbnail(string $sourcePath, string $extension, int $width, int $height, string $dir): ?string
+    {
+        // 已经小于 200px 的图片不生成缩略图
+        if ($width <= 200 && $height <= 200) {
+            return null;
+        }
+
+        // 计算缩放比例（最长边 200px）
+        $thumbSize = 200;
+        $ratio = min($thumbSize / $width, $thumbSize / $height);
+        if ($ratio >= 1) {
+            return null;
+        }
+        $newWidth = (int) round($width * $ratio);
+        $newHeight = (int) round($height * $ratio);
+
+        // 创建原图资源
+        $source = match ($extension) {
+            'jpeg', 'jpg' => @imagecreatefromjpeg($sourcePath),
+            'png' => @imagecreatefrompng($sourcePath),
+            'webp' => @imagecreatefromwebp($sourcePath),
+            default => null,
+        };
+        if ($source === false || $source === null) {
+            return null;
+        }
+
+        // 创建缩略图画布并复制缩放
+        $thumb = imagecreatetruecolor($newWidth, $newHeight);
+        // PNG/WebP 保留透明背景
+        if ($extension === 'png' || $extension === 'webp') {
+            imagealphablending($thumb, false);
+            imagesavealpha($thumb, true);
+            $transparent = imagecolorallocatealpha($thumb, 0, 0, 0, 127);
+            imagefill($thumb, 0, 0, $transparent);
+        }
+        imagecopyresampled($thumb, $source, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+
+        // 保存缩略图
+        $thumbName = 'thumb-' . basename($sourcePath);
+        $thumbFullPath = $dir . '/' . $thumbName;
+        $saved = match ($extension) {
+            'jpeg', 'jpg' => @imagejpeg($thumb, $thumbFullPath, 85),
+            'png' => @imagepng($thumb, $thumbFullPath, 6),
+            'webp' => @imagewebp($thumb, $thumbFullPath, 85),
+            default => false,
+        };
+
+        imagedestroy($source);
+        imagedestroy($thumb);
+
+        if (!$saved) {
+            return null;
+        }
+
+        // 返回相对路径（含年月目录）
+        $month = date('Y/m');
+        return $month . '/' . $thumbName;
     }
 
     /**

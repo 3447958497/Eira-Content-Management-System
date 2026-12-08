@@ -24,7 +24,13 @@ $pageActions = '<button type="button" onclick="document.getElementById(\'media-u
         <div class="rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] overflow-hidden flex flex-col justify-between">
           <div class="aspect-video bg-white border-b border-[#EAEAEA] flex items-center justify-center overflow-hidden">
             <?php if ($isImage): ?>
-              <img src="<?= e($item['url']) ?>" alt="<?= e($item['filename']) ?>" loading="lazy" class="w-full h-full object-cover" />
+              <?php
+              // 优先使用缩略图（thumb- 前缀），不存在则回退原图
+              $pathParts = explode('/', (string) $item['path']);
+              $thumbFilename = 'thumb-' . end($pathParts);
+              $thumbUrl = preg_replace('#/[^/]+$#', '/' . $thumbFilename, (string) $item['url']);
+              ?>
+              <img src="<?= e($thumbUrl) ?>" alt="<?= e($item['filename']) ?>" loading="lazy" class="w-full h-full object-cover" />
             <?php else: ?>
               <span class="text-[11px] font-mono text-zinc-400 px-2.5 py-1 rounded bg-[#FAFAFA] border border-[#EAEAEA]"><?= e($item['mime_type']) ?></span>
             <?php endif; ?>
